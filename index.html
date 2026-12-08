@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lager-Test: OneDrive</title>
+<style>
+body{margin:0;font:16px/1.45 system-ui,"Segoe UI",sans-serif;color:#15191a;background:#fff;padding:16px;max-width:720px;margin:auto}
+h1{font-size:24px;margin:8px 0 4px}h2{font-size:18px;margin:28px 0 8px;padding-top:12px;border-top:2px solid #15191a}
+p{margin:6px 0}.mute{color:#66726c;font-size:14px}
+button,input{font:inherit;min-height:48px;border-radius:10px;border:1px solid #cdd5d0;padding:0 14px;background:#fff;color:#15191a}
+input{width:100%;margin:6px 0}
+button{cursor:pointer;font-weight:600;margin:4px 6px 4px 0}button.p{background:#0b6a4d;border-color:#0b6a4d;color:#fff}button:disabled{opacity:.4}
+#log{margin-top:12px;font:13px/1.5 ui-monospace,Consolas,monospace;background:#f4f6f5;border-radius:10px;padding:10px;max-height:340px;overflow:auto;white-space:pre-wrap}
+#log .ok{color:#1f8a4c}#log .bad{color:#b3261e;font-weight:600}#log .warn{color:#a85d00}
+#verdict{font-weight:600;margin-top:10px}
+.box{background:#f4f6f5;border-radius:10px;padding:10px 12px;margin:8px 0;overflow-wrap:anywhere}
+</style></head><body>
+<h1>Lager-Test: OneDrive</h1>
+<p class="mute">Nur ein Test. Hier ist noch nichts von deiner Lagerverwaltung drin.</p>
+
+<h2>1 Anmelden</h2>
+<p>Anwendungs-ID (Client-ID) aus der Microsoft-Registrierung:</p>
+<input id="cid" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" autocomplete="off">
+<button class="p" id="login">Mit Microsoft anmelden</button><button id="logout" hidden>Abmelden</button>
+<div class="box" id="who">Nicht angemeldet.</div>
+
+<h2>2 Testdatei (nur auf dem Konto des Chefs)</h2>
+<button id="mk">Testdatei in meinem OneDrive anlegen</button>
+<p>Dann für die zweite Person freigeben (E-Mail ihres Microsoft-Kontos):</p>
+<input id="mail" type="email" placeholder="zweite.person@outlook.de" autocomplete="off">
+<button id="inv">Zum Bearbeiten freigeben</button>
+<div class="box" id="lnk" hidden></div>
+
+<h2>3 Datei öffnen (auf dem Konto der zweiten Person oder beim Chef)</h2>
+<p>Link zur Datei einfügen (der Chef kopiert ihn aus Schritt 2):</p>
+<input id="url" placeholder="https://1drv.ms/… oder https://onedrive.live.com/…" autocomplete="off">
+<button id="open">Datei öffnen</button>
+<div class="box" id="fileinfo">Noch keine Datei geöffnet.</div>
+
+<h2>4 Buchen testen</h2>
+<p>Jede Buchung liest die Datei, ergänzt einen Eintrag und speichert nur, wenn niemand dazwischen etwas geändert hat. Sonst wird neu gelesen und wiederholt.</p>
+<button class="p" id="b1">1 Buchung</button><button id="b10">10 gleichzeitig</button><button id="b30">30 gleichzeitig</button><button id="chk">Datei prüfen</button>
+<div id="verdict"></div>
+<div id="log" aria-live="polite"></div>
+<p class="mute">Zweiter Test für zwei Personen: Beide öffnen diese Seite, melden sich mit ihrem eigenen Konto an, öffnen dieselbe Datei und drücken gleichzeitig „10 gleichzeitig“. Danach „Datei prüfen“: Es darf nichts fehlen.</p>
+
+<script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@3/lib/msal-browser.min.js"></script>
+<script>
+const $=i=>document.getElementById(i);
+const SC=["Files.ReadWrite.All"];
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+function log(t,c){const d=document.createElement("div");if(c)d.className=c;d.textContent=new Date().toLocaleTimeString("de-DE")+"  "+t;$("log").prepend(d)}
+let app=null,acct=null,file=null,RUN=ls.get("run")||"";
+try{file=JSON.parse(ls.get("file")||"null")}catch(e){}
+const redirect=()=>location.origin+location.pathname.replace(/index\.html$/,"");
+async function init(){
+  $("cid").value=ls.get("cid")||"";
+  if(!ls.get("cid")){return}
+  try{
+    app=new msal.PublicClientApplication({auth:{clientId:ls.get("cid"),authority:"https://login.microsoftonline.com/consumers",redirectUri:redirect()},cache:{cacheLocation:"localStorage"}});
+    await app.initialize();
+    const r=await app.handleRedirectPromise();
+    acct=(r&&r.account)||app.getAllAccounts()[0]||null;if(acct)app.setActiveAccount(acct);
+  }catch(e){log("Anmeldung: "+e.message,"bad")}
+  ui()}
+function ui(){$("who").textContent=acct?`Angemeldet als ${acct.username}`:"Nicht angemeldet.";$("login").hidden=!!acct;$("logout").hidden=!acct;
+  if(file)$("fileinfo").textContent="Datei bereit (Laufwerk "+file.d.slice(0,8)+"…, Objekt "+file.i.slice(0,8)+"…)."}
+$("login").onclick=async()=>{const id=$("cid").value.trim();if(!/^[0-9a-f-]{36}$/i.test(id)){log("Die Client-ID sieht nicht richtig aus (36 Zeichen mit Bindestrichen).","bad");return}
+  ls.set("cid",id);if(!app)await init();await app.loginRedirect({scopes:SC})};
+$("logout").onclick=()=>app.logoutRedirect();
+async function token(){try{return (await app.acquireTokenSilent({scopes:SC,account:acct})).accessToken}catch(e){await app.acquireTokenRedirect({scopes:SC,account:acct});throw e}}
+async function g(path,o={}){const t=await token();return fetch(path.startsWith("http")?path:"https://graph.microsoft.com/v1.0"+path,{...o,headers:{Authorization:"Bearer "+t,...(o.headers||{})}})}
+function needLogin(){if(!acct){log("Bitte zuerst anmelden.","bad");return true}}
+async function why(r){let t="";try{t=(await r.json()).error.message}catch(e){}return `Fehler ${r.status}${t?": "+t:""}`}
+
+$("mk").onclick=async()=>{if(needLogin())return;
+  const r=await g("/me/drive/root:/Lagerverwaltung-Mayr-Test/test.json:/content",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({v:1,count:0,log:[]})});
+  if(!r.ok){log("Anlegen fehlgeschlagen. "+await why(r),"bad");return}
+  const it=await r.json();file={d:it.parentReference.driveId,i:it.id};ls.set("file",JSON.stringify(file));ui();log("Testdatei angelegt: Lagerverwaltung-Mayr-Test/test.json","ok")};
+$("inv").onclick=async()=>{if(needLogin())return;if(!file){log("Erst die Testdatei anlegen.","bad");return}
+  const mail=$("mail").value.trim();if(!mail){log("E-Mail fehlt.","bad");return}
+  const r=await g(`/drives/${file.d}/items/${file.i}/invite`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({recipients:[{email:mail}],message:"Test Lagerverwaltung",requireSignIn:true,sendInvitation:false,roles:["write"]})});
+  if(!r.ok){log("Freigeben fehlgeschlagen. "+await why(r),"bad");return}
+  const m=await (await g(`/drives/${file.d}/items/${file.i}?$select=webUrl`)).json();
+  $("lnk").hidden=false;$("lnk").textContent="Dieser Link geht an die zweite Person: "+m.webUrl;log("Freigegeben für "+mail,"ok")};
+$("open").onclick=async()=>{if(needLogin())return;const u=$("url").value.trim();if(!u){log("Link fehlt.","bad");return}
+  const enc="u!"+btoa(unescape(encodeURIComponent(u))).replace(/=+$/,"").replace(/\//g,"_").replace(/\+/g,"-");
+  const r=await g(`/shares/${enc}/driveItem?$select=id,name,parentReference`);
+  if(!r.ok){log("Öffnen fehlgeschlagen. "+await why(r),"bad");return}
+  const it=await r.json();file={d:it.parentReference.driveId,i:it.id};ls.set("file",JSON.stringify(file));ui();log("Datei geöffnet: "+it.name,"ok")};
+
+/* Lesen: erst Versionskennung, dann Inhalt. So gilt beim Speichern höchstens eine ältere Kennung (sicher). */
+async function read(){
+  const m=await g(`/drives/${file.d}/items/${file.i}?$select=id,eTag`);if(!m.ok)throw new Error("Lesen (Kennung): "+await why(m));
+  const etag=(await m.json()).eTag;
+  const c=await g(`/drives/${file.d}/items/${file.i}/content`);if(!c.ok)throw new Error("Lesen (Inhalt): "+await why(c));
+  return{etag,data:JSON.parse(await c.text())}}
+async function write(etag,data){return g(`/drives/${file.d}/items/${file.i}/content`,{method:"PUT",headers:{"Content-Type":"application/json","If-Match":etag},body:JSON.stringify(data)})}
+let conflicts=0;
+async function book(tag){
+  for(let n=1;n<=12;n++){
+    const{etag,data}=await read();
+    data.count=(data.count||0)+1;(data.log=data.log||[]).push({id:crypto.randomUUID(),run:tag,by:acct.username,t:Date.now()});
+    const r=await write(etag,data);
+    if(r.ok)return{ok:true,tries:n};
+    if(r.status===412||r.status===409){conflicts++;await sleep(40+Math.random()*200*n);continue}
+    throw new Error("Speichern: "+await why(r))}
+  return{ok:false}}
+async function runN(n){if(needLogin())return;if(!file){log("Erst eine Datei öffnen oder anlegen.","bad");return}
+  RUN=Math.random().toString(36).slice(2,8);ls.set("run",RUN);conflicts=0;$("verdict").textContent="Läuft …";
+  log(`Starte ${n} Buchung(en), Lauf ${RUN}`);
+  const res=await Promise.allSettled(Array.from({length:n},()=>book(RUN)));
+  const ok=res.filter(x=>x.status=="fulfilled"&&x.value.ok).length,err=res.filter(x=>x.status=="rejected");
+  err.forEach(e=>log(String(e.reason&&e.reason.message||e.reason),"bad"));
+  log(`${ok} von ${n} gespeichert, ${conflicts} Konflikt(e) erkannt und wiederholt`,ok==n?"ok":"warn");
+  await check(RUN,ok)}
+async function check(run,expectedMine){
+  const{data}=await read(),ids=new Set(data.log.map(e=>e.id)),mine=run?data.log.filter(e=>e.run===run).length:null;
+  const problems=[];
+  if(data.count!==data.log.length)problems.push(`Zähler ${data.count} passt nicht zu ${data.log.length} Einträgen`);
+  if(ids.size!==data.log.length)problems.push("doppelte Einträge");
+  if(run&&mine!==expectedMine)problems.push(`${expectedMine} Buchungen bestätigt, aber ${mine} in der Datei`);
+  const v=$("verdict");
+  if(problems.length){v.style.color="#b3261e";v.textContent="Nicht bestanden: "+problems.join("; ")}
+  else{v.style.color="#1f8a4c";v.textContent=`Bestanden: ${data.log.length} Einträge in der Datei, keiner fehlt, keiner doppelt.`}
+  log(v.textContent,problems.length?"bad":"ok")}
+$("b1").onclick=()=>runN(1);$("b10").onclick=()=>runN(10);$("b30").onclick=()=>runN(30);
+$("chk").onclick=()=>{if(needLogin())return;if(!file){log("Erst eine Datei öffnen.","bad");return}check(null,0).catch(e=>log(e.message,"bad"))};
+window.addEventListener("unhandledrejection",e=>log(String(e.reason&&e.reason.message||e.reason),"bad"));
+init();
+</script></body></html>
