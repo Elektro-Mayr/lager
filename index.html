@@ -162,6 +162,8 @@ select.sm2{min-height:40px;width:auto;font-size:15px;padding:0 8px}
 @media print{@page{margin:8mm}body.printing>*:not(#printarea){display:none!important}body.printing{background:#fff}body.printing #printarea{display:flex;flex-wrap:wrap;gap:2mm;align-content:flex-start}}
 input[type=checkbox]{accent-color:var(--acc)}
 @media(max-width:480px){.sync.ok span,.sync.busy span{display:none}.sync.ok,.sync.busy{padding:0 8px}}
+.qrbox{display:flex;gap:14px;align-items:center;margin:14px 0 4px;padding:12px;background:var(--sur);border-radius:var(--r)}
+.qrp{width:84px;height:84px;flex:none;background:#fff;border-radius:6px;overflow:hidden}.qrp svg{width:100%;height:100%;display:block}
 
 .mode button{padding:0 4px;font-size:15px}
 .sync{white-space:nowrap}
@@ -2666,7 +2668,7 @@ function renderChips(){const all=items(),cats=[...new Set(all.map(i=>i.k))].sort
 const avail=it=>S.mode=="out"?at(it,S.loc):S.mode=="ret"?(useMap(S.site)[it.id]||0):Infinity;
 const elsewhere=it=>visLocs().filter(l=>l.id!=S.loc&&at(it,l.id)>0).map(l=>`${l.name} ${nf(at(it,l.id))}`).join(", ");
 function renderList(){const m=S.mode,out=m=="out",q=S.q.trim().toLowerCase(),fv=FAV();
- let r=items().filter(i=>(!S.cat||i.k==S.cat)&&(!S.her||i.h==S.her)&&(!S.fav||fv.includes(i.id))&&(!q||(i.name+" "+i.h+" "+i.k+" "+(i.ort||"")+" "+(i.ean||"")).toLowerCase().includes(q)));
+ let r=items().filter(i=>(!S.cat||i.k==S.cat)&&(!S.her||i.h==S.her)&&(!S.fav||fv.includes(i.id))&&(!q||(i.name+" "+i.h+" "+i.k+" "+(i.ort||"")+" "+(i.ean||"")+" "+(i.nr||"")+" "+(i.bez||"")).toLowerCase().includes(q)));
  const has=i=>m=="in"||avail(i)>0||S.cart[i.id];const hidden=q||m=="in"?[]:r.filter(i=>!has(i));if(!q&&m!="in")r=r.filter(has);
  const row=i=>{const a=avail(i),c=S.cart[i.id]||0,dim=a<=0&&!c,low=m=="out"&&chef()&&S.loc=="lager"&&at(i,"lager")<i.min&&i.min>0;
   const lg=m=="out"&&S.loc=="lager"&&D.lagers.length>1?D.lagers.filter(l=>(i.s[l.id]||0)>0).map(l=>`${l.name} ${nf(i.s[l.id])}`).join(" · "):"";
@@ -2696,7 +2698,7 @@ function book(){const L=cartLines();if(!L.length)return;
 
 /* ============ Bestand ============ */
 function renderBest(){const q=S.bq.toLowerCase(),vl=visLocs();
- let r=items().filter(i=>(!q||(i.name+" "+i.h+" "+i.k+" "+(i.ean||"")).toLowerCase().includes(q))&&(S.bf!="low"||(i.min>0&&at(i,"lager")<i.min)));
+ let r=items().filter(i=>(!q||(i.name+" "+i.h+" "+i.k+" "+(i.ean||"")+" "+(i.nr||"")+" "+(i.bez||"")).toLowerCase().includes(q))&&(S.bf!="low"||(i.min>0&&at(i,"lager")<i.min)));
  const row=i=>{const open=S.bx[i.id],lg=D.lagers.filter(l=>(i.s[l.id]||0)!=0).map(l=>[l.name,i.s[l.id]]),vs=D.vehicles.filter(v=>vl.some(x=>x.id==v.id)&&(i.s[v.id]||0)!=0).map(v=>[v.name,i.s[v.id]]);
   const total=at(i,"lager")+vs.reduce((t,x)=>t+x[1],0);
   return `<div class="acc"><button class="tr" data-a="bx" data-v="${i.id}" aria-expanded="${!!open}"><span><b>${esc(i.name)}</b><span class="sub">${esc(i.h||"")} · ${esc(i.k)}${chef()&&i.min>0&&at(i,"lager")<i.min?` · <span class="wait">Lager knapp</span>`:""}</span></span><span class="big">${nf(total)}<small>${esc(i.e)}</small></span></button>${open?`<div style="padding:2px 0 10px">${[...lg,...vs].map(([n,q])=>`<div class="line"><span>${esc(n)}</span><b>${nf(q)} ${esc(i.e)}</b></div>`).join("")||'<div class="line mute">Nirgends vorrätig</div>'}<button class="link" data-a="info" data-v="${i.id}">Alle Infos</button></div>`:""}</div>`};
@@ -2749,19 +2751,22 @@ function toolNew(){openDlg(`<h2>Werkzeug anlegen</h2><label class="fld">Art<sele
 /* ============ Artikel anlegen, bearbeiten, Info ============ */
 function itemSheet(id){const i=ix(id);if(!i)return;const fv=FAV().includes(i.id);
  openDlg(`<h2>${esc(i.name)}</h2><div class="mute" style="margin-top:4px">${esc(i.h||"")}${i.h?" · ":""}${esc(i.k)}</div>${foto(i.id)?`<img class="pic" alt="" src="${foto(i.id)}">`:`<div class="photo">Noch kein Foto</div>`}${chef()?`<div class="btns" style="margin-top:8px"><button class="sec" data-a="pickfoto" data-v="${i.id}">${foto(i.id)?"Foto ersetzen":"Foto aufnehmen"}</button>${foto(i.id)?`<button class="sec" data-a="delfoto" data-v="${i.id}">Foto entfernen</button>`:""}</div><input id="pf" type="file" accept="image/*" capture="environment" data-art="${i.id}" hidden>`:""}${i.txt?`<p style="margin:14px 0 0">${esc(i.txt)}</p>`:""}
-<dl><dt>EAN</dt><dd>${esc(i.ean||"–")}</dd><dt>Lagerplatz</dt><dd>${esc(i.ort||"–")}</dd><dt>Einheit</dt><dd>${esc(i.e)}</dd>${chef()?`<dt>Mindestbestand</dt><dd>${nf(i.min||0)} ${esc(i.e)}</dd><dt>Einkaufspreis</dt><dd>${i.pr?nf(i.pr)+" € je "+esc(i.e):"–"}</dd>`:""}
+<dl>${i.bez?`<dt>Bezeichnung</dt><dd>${esc(i.bez)}</dd>`:""}<dt>Artikelnummer</dt><dd>${esc(i.nr||"–")}</dd><dt>EAN</dt><dd>${esc(i.ean||"–")}</dd><dt>Lagerplatz</dt><dd>${esc(i.ort||"–")}</dd><dt>Einheit</dt><dd>${esc(i.e)}</dd>${chef()?`<dt>Mindestbestand</dt><dd>${nf(i.min||0)} ${esc(i.e)}</dd><dt>Einkaufspreis</dt><dd>${i.pr?nf(i.pr)+" € je "+esc(i.e):"–"}</dd>`:""}
 ${D.lagers.map(l=>`<dt>${esc(l.name)}</dt><dd>${nf(i.s[l.id]||0)} ${esc(i.e)}${chef()?` <button class="link" style="min-height:32px;margin-left:8px" data-a="fixq" data-v="${i.id}|${l.id}">ändern</button>`:""}</dd>`).join("")}${D.vehicles.filter(v=>chef()||v.ma.includes(myEmail())).map(v=>`<dt>${esc(v.name)}</dt><dd>${nf(i.s[v.id]||0)} ${esc(i.e)}${chef()?` <button class="link" style="min-height:32px;margin-left:8px" data-a="fixq" data-v="${i.id}|${v.id}">ändern</button>`:""}</dd>`).join("")}</dl>
 <div class="btns"><button class="sec" data-a="ifav" data-v="${i.id}">${fv?"★ Aus Favoriten entfernen":"☆ Zu Favoriten"}</button>${chef()?`<button class="sec" data-a="editart" data-v="${i.id}">Bearbeiten</button><button class="sec" data-a="labone" data-v="a:${i.id}">Etikett drucken</button>`:""}<button class="sec" data-a="dclose">Schließen</button></div>`)}
 const UNITS=["Stk","m","Pack","kg","l","Satz"];
-function artForm(id,prefill){const i=id?ix(id):null;
+function artForm(id,prefill){const i=id?ix(id):null,aid=i?i.id:"a"+rid();
  const cats=[...new Set(D.arts.map(a=>a.k))].sort();
  openDlg(`<h2>${i?"Artikel bearbeiten":"Neuer Artikel"}</h2>${i?"":`<label class="fld">Bereich<select id="f_t"><option value="e" ${S.trade=="e"?"selected":""}>Elektro</option><option value="h" ${S.trade=="h"?"selected":""}>Heizung / Sanitär</option></select></label>`}
-<label class="fld">Name<input id="f_name" value="${esc(i?i.name:"")}" autocomplete="off"></label><div class="two"><label class="fld">Hersteller<input id="f_h" value="${esc(i?i.h:"")}" autocomplete="off"></label><label class="fld">Funktion / Kategorie<input id="f_k" list="catl" value="${esc(i?i.k:"")}" autocomplete="off"></label></div><datalist id="catl">${cats.map(c=>`<option value="${esc(c)}">`).join("")}</datalist>
+<label class="fld">Name (Kurzname in der Liste)<input id="f_name" value="${esc(i?i.name:"")}" autocomplete="off"></label>
+<label class="fld">Offizielle Bezeichnung<input id="f_bez" value="${esc(i?i.bez||"":"")}" placeholder="Voller Name laut Hersteller oder Großhändler" autocomplete="off"></label><div class="two"><label class="fld">Hersteller<input id="f_h" value="${esc(i?i.h:"")}" autocomplete="off"></label><label class="fld">Funktion / Kategorie<input id="f_k" list="catl" value="${esc(i?i.k:"")}" autocomplete="off"></label></div><datalist id="catl">${cats.map(c=>`<option value="${esc(c)}">`).join("")}</datalist>
+<div class="two"><label class="fld">Artikelnummer<input id="f_nr" value="${esc(i?i.nr||"":"")}" placeholder="Nr. des Herstellers" autocomplete="off"></label><label class="fld">EAN / Strichcode<div class="add" style="margin:0"><input id="f_ean" inputmode="numeric" autocomplete="off" value="${esc(i?i.ean||"":(prefill||""))}"><button class="sec" data-a="scanf" type="button">Scannen</button></div></label></div><div id="fcam" hidden></div>
 <div class="two"><label class="fld">Einheit<select id="f_e">${UNITS.map(u=>`<option ${i&&i.e==u?"selected":""}>${u}</option>`).join("")}</select></label><label class="fld">Mindestbestand<input id="f_min" type="number" inputmode="decimal" value="${i?i.min||0:0}"></label></div>
 <div class="two"><label class="fld">Lagerplatz<input id="f_ort" value="${esc(i?i.ort:"")}" placeholder="z. B. A-01"></label><label class="fld">Einkaufspreis in €<input id="f_pr" type="number" inputmode="decimal" step="0.01" value="${i?i.pr||"":""}"></label></div>
 <label class="fld">Beschreibung<input id="f_txt" value="${esc(i?i.txt:"")}"></label>
-<label class="fld">EAN / Strichcode<div class="add" style="margin:0"><input id="f_ean" inputmode="numeric" autocomplete="off" value="${esc(i?i.ean||"":(prefill||""))}"><button class="sec" data-a="scanf" type="button">Scannen</button></div></label><div id="fcam" hidden></div>
+
 ${i?"":`<div class="two"><label class="fld">Anfangsbestand<input id="f_q" type="number" inputmode="decimal" value="0"></label><label class="fld">Wohin<select id="f_loc">${visLocs().map(l=>`<option value="${l.id=="lager"?D.lagers[0].id:l.id}">${esc(l.id=="lager"?D.lagers[0].name:l.name)}</option>`).join("")}</select></label></div>`}
+<div class="qrbox"><div class="qrp">${qrSvg(codeOf("a",aid))}</div><div><b style="font-weight:500">QR-Code dieses Artikels</b><div class="sm mute">Zum Aufkleben, falls der Artikel keinen Strichcode hat.</div><label style="display:flex;gap:8px;align-items:center;margin-top:8px;min-height:36px"><input type="checkbox" id="f_lab" style="width:22px;min-height:22px;height:22px">Etikett nach dem Speichern drucken</label></div></div><input type="hidden" id="f_id" value="${aid}">
 <div id="f_err" class="msg bad" hidden></div><div class="btns"><button class="pri" data-a="saveart" data-v="${i?i.id:""}">Speichern</button>${i&&boss()?`<button class="sec" style="color:var(--bad)" data-a="delart" data-v="${i.id}">Artikel löschen</button>`:""}<button class="sec" data-a="dclose">Abbrechen</button></div>`)}
 
 /* ============ Mehr ============ */
@@ -2769,7 +2774,7 @@ function renderMehr(){const subs=chef()?[["verlauf","Verlauf"],["art","Artikel"]
  if(!subs.some(s=>s[0]==S.sub))S.sub="verlauf";
  const body={
  verlauf:()=>{const l=D.log.filter(e=>chef()||e.u==myEmail()).slice(0,40);return(chef()?"":'<p class="mute">Du siehst deine eigenen Buchungen.</p>')+(l.map(logRow).join("")||'<div class="empty">Noch keine Buchungen.</div>')},
- art:()=>{const q=S.aq.toLowerCase(),l=D.arts.filter(a=>!q||(a.name+a.h+a.k+(a.ean||"")).toLowerCase().includes(q));return `<div class="top2" style="margin-bottom:10px"><span class="mute">${D.arts.length} Artikel</span><button class="link" data-a="newart">+ Neuer Artikel</button></div><input id="aq" type="search" placeholder="Artikel suchen" value="${esc(S.aq)}" autocomplete="off">`+l.slice(0,80).map(a=>`<button class="tr" data-a="info" data-v="${a.id}"><span><b>${esc(a.name)}</b><span class="sub">${a.t=="e"?"Elektro":"Heizung / Sanitär"} · ${esc(a.h||"")} · ${esc(a.k)}</span></span><span class="mute">›</span></button>`).join("")+(l.length>80?`<div class="sm mute" style="padding:10px 0">Es werden die ersten 80 gezeigt. Nutze die Suche.</div>`:"")||'<div class="empty">Keine Artikel.</div>'},
+ art:()=>{const q=S.aq.toLowerCase(),l=D.arts.filter(a=>!q||(a.name+a.h+a.k+(a.ean||"")+(a.nr||"")+(a.bez||"")).toLowerCase().includes(q));return `<div class="top2" style="margin-bottom:10px"><span class="mute">${D.arts.length} Artikel</span><button class="link" data-a="newart">+ Neuer Artikel</button></div><input id="aq" type="search" placeholder="Artikel suchen" value="${esc(S.aq)}" autocomplete="off">`+l.slice(0,80).map(a=>`<button class="tr" data-a="info" data-v="${a.id}"><span><b>${esc(a.name)}</b><span class="sub">${a.t=="e"?"Elektro":"Heizung / Sanitär"} · ${esc(a.h||"")} · ${esc(a.k)}</span></span><span class="mute">›</span></button>`).join("")+(l.length>80?`<div class="sm mute" style="padding:10px 0">Es werden die ersten 80 gezeigt. Nutze die Suche.</div>`:"")||'<div class="empty">Keine Artikel.</div>'},
  lager:()=>D.lagers.map(l=>`<div class="line" style="align-items:center"><b style="font-weight:500">${esc(l.name)}</b><span><span class="mute">${D.arts.filter(i=>(i.s[l.id]||0)>0).length} Artikel</span> <button class="link" style="min-height:36px;margin-left:8px" data-a="labone" data-v="l:${l.id}">Etikett</button></span></div>`).join("")+`<div class="add"><input id="nl" placeholder="Name des neuen Lagers" aria-label="Neues Lager"><button class="sec" data-a="addl">Anlegen</button></div>`,
  fz:()=>D.vehicles.map(v=>`<div style="padding:12px 0;border-bottom:1px solid var(--line)"><div class="top2"><b style="font-weight:500">${esc(v.name)}</b><button class="link" style="min-height:36px" data-a="labone" data-v="v:${v.id}">Etikett</button></div><div class="sub mute" style="margin:2px 0 6px">Zugewiesen:</div>${D.users.map(u=>`<label style="display:inline-flex;align-items:center;gap:8px;margin:0 16px 6px 0;min-height:36px"><input type="checkbox" style="width:22px;min-height:22px;height:22px" data-vm="${v.id}|${esc(u.email)}" ${v.ma.includes(u.email)?"checked":""}>${esc(u.name)}</label>`).join("")}</div>`).join("")+`<div class="add"><input id="nv" placeholder="Name oder Kennzeichen" aria-label="Neues Fahrzeug"><button class="sec" data-a="addv">Anlegen</button></div>`,
  bs:()=>D.sites.map(s=>`<div class="line"><b style="font-weight:500">${esc(s.name)}</b></div>`).join("")+`<div class="add"><input id="nb" placeholder="Name der Baustelle" aria-label="Neue Baustelle"><button class="sec" data-a="addb">Anlegen</button></div>`,
@@ -2847,10 +2852,10 @@ case"delfoto":await setFoto(v,null);itemSheet(v);if(S.tab=="mat")renderList();br
 case"editart":artForm(v);break;
 case"saveart":{const g=i=>$(i)?$(i).value.trim():"",name=g("f_name"),err=m=>{$("f_err").textContent=m;$("f_err").hidden=false};
  if(!name)return err("Bitte einen Namen eintragen.");if(!g("f_k"))return err("Bitte eine Funktion oder Kategorie eintragen, zum Beispiel Kabel.");
- const f={name,h:g("f_h"),k:g("f_k"),e:g("f_e"),min:parseFloat(g("f_min"))||0,ort:g("f_ort"),pr:parseFloat(g("f_pr"))||0,txt:g("f_txt"),ean:g("f_ean")};
+ const f={name,h:g("f_h"),k:g("f_k"),e:g("f_e"),min:parseFloat(g("f_min"))||0,ort:g("f_ort"),pr:parseFloat(g("f_pr"))||0,txt:g("f_txt"),ean:g("f_ean"),bez:g("f_bez"),nr:g("f_nr")};
  if(f.ean&&D.arts.some(a=>a.ean==f.ean&&a.id!=v))return err("Diese EAN gehört schon zu einem anderen Artikel.");
- if(v)submit({op:"artp",tid:v,patch:f});else{submit({op:"art",art:{id:"a"+rid(),t:g("f_t")||S.trade,...f},init:{loc:g("f_loc"),q:parseFloat(g("f_q"))||0}})}
- $("dlg").close();toast("Gespeichert");render();break}
+ if(v)submit({op:"artp",tid:v,patch:f});else{submit({op:"art",art:{id:g("f_id")||"a"+rid(),t:g("f_t")||S.trade,...f},init:{loc:g("f_loc"),q:parseFloat(g("f_q"))||0}})}
+ const wantLab=$("f_lab")&&$("f_lab").checked,aidn=v||g("f_id");$("dlg").close();toast("Gespeichert");render();if(wantLab){S.lab.typ="art";S.lab.sel={["a:"+aidn]:1};S.lab.q="";S.tab="mehr";S.sub="lab";render();scrollTo(0,0)}break}
 case"delart":if(confirm("Artikel wirklich löschen? Der Bestand geht verloren.")){submit({op:"artdel",tid:v});$("dlg").close();render()}break;
 case"fixq":{const[id,loc]=v.split("|"),it=ix(id),n=prompt(`Neuer Bestand ${locName(loc)} (${it.e}):`,String(it.s[loc]||0));if(n===null)break;const q=parseFloat(String(n).replace(",","."));if(isNaN(q)||q<0)break;submit({op:"setq",i:id,loc,q});itemSheet(id);render();break}
 case"sub":S.sub=v;renderMehr();break;
