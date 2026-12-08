@@ -16,7 +16,7 @@ button{cursor:pointer;font-weight:600;margin:4px 6px 4px 0}button.p{background:#
 <p class="mute">Nur ein Test. Hier ist noch nichts von deiner Lagerverwaltung drin.</p>
 
 <h2>1 Anmelden</h2>
-<p>Anwendungs-ID (Client-ID) aus der Microsoft-Registrierung:</p>
+<p>Anwendungs-ID (Client-ID) aus der Microsoft-Registrierung, schon eingetragen:</p>
 <input id="cid" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" autocomplete="off">
 <button class="p" id="login">Mit Microsoft anmelden</button><button id="logout" hidden>Abmelden</button>
 <div class="box" id="who">Nicht angemeldet.</div>
@@ -31,7 +31,7 @@ button{cursor:pointer;font-weight:600;margin:4px 6px 4px 0}button.p{background:#
 <h2>3 Datei öffnen (auf dem Konto der zweiten Person oder beim Chef)</h2>
 <p>Link zur Datei einfügen (der Chef kopiert ihn aus Schritt 2):</p>
 <input id="url" placeholder="https://1drv.ms/… oder https://onedrive.live.com/…" autocomplete="off">
-<button id="open">Datei öffnen</button>
+<button id="open">Datei öffnen</button><button id="mydrive">Mein OneDrive prüfen</button>
 <div class="box" id="fileinfo">Noch keine Datei geöffnet.</div>
 
 <h2>4 Buchen testen</h2>
@@ -45,6 +45,7 @@ button{cursor:pointer;font-weight:600;margin:4px 6px 4px 0}button.p{background:#
 <script>
 const $=i=>document.getElementById(i);
 const SC=["Files.ReadWrite.All"];
+const DEFAULT_CID="ceb4c069-4ad4-492c-9daf-c93095c85ae8";
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
 function log(t,c){const d=document.createElement("div");if(c)d.className=c;d.textContent=new Date().toLocaleTimeString("de-DE")+"  "+t;$("log").prepend(d)}
@@ -52,8 +53,8 @@ let app=null,acct=null,file=null,RUN=ls.get("run")||"";
 try{file=JSON.parse(ls.get("file")||"null")}catch(e){}
 const redirect=()=>location.origin+location.pathname.replace(/index\.html$/,"");
 async function init(){
-  $("cid").value=ls.get("cid")||"";
-  if(!ls.get("cid")){return}
+  if(!ls.get("cid"))ls.set("cid",DEFAULT_CID);
+  $("cid").value=ls.get("cid");
   try{
     app=new msal.PublicClientApplication({auth:{clientId:ls.get("cid"),authority:"https://login.microsoftonline.com/consumers",redirectUri:redirect()},cache:{cacheLocation:"localStorage"}});
     await app.initialize();
@@ -81,10 +82,19 @@ $("inv").onclick=async()=>{if(needLogin())return;if(!file){log("Erst die Testdat
   if(!r.ok){log("Freigeben fehlgeschlagen. "+await why(r),"bad");return}
   const m=await (await g(`/drives/${file.d}/items/${file.i}?$select=webUrl`)).json();
   $("lnk").hidden=false;$("lnk").textContent="Dieser Link geht an die zweite Person: "+m.webUrl;log("Freigegeben für "+mail,"ok")};
+$("mydrive").onclick=async()=>{if(needLogin())return;
+  const r=await g("/me/drive?$select=id,driveType,quota,owner");
+  if(!r.ok){log("Mein OneDrive: "+await why(r),"bad");return}
+  const d=await r.json(),q=d.quota||{};
+  log(`Mein OneDrive: Typ ${d.driveType}, Speicher-Status ${q.state||"unbekannt"}, belegt ${Math.round((q.used||0)/1048576)} MB von ${Math.round((q.total||0)/1073741824)} GB`,q.state&&q.state!="normal"?"warn":"ok")};
 $("open").onclick=async()=>{if(needLogin())return;const u=$("url").value.trim();if(!u){log("Link fehlt.","bad");return}
   const enc="u!"+btoa(unescape(encodeURIComponent(u))).replace(/=+$/,"").replace(/\//g,"_").replace(/\+/g,"-");
-  const r=await g(`/shares/${enc}/driveItem?$select=id,name,parentReference`);
-  if(!r.ok){log("Öffnen fehlgeschlagen. "+await why(r),"bad");return}
+  let r=await g(`/shares/${enc}/driveItem?$select=id,name,parentReference`);
+  if(!r.ok){
+    const first=await why(r),m=u.match(/[?&]cid=([0-9a-f]+)/i),i=u.match(/[?&]id=([^&]+)/i);
+    if(m&&i){log("Über den Freigabelink nicht möglich ("+first+"). Versuche es über die Kennung im Link …","warn");
+      r=await g(`/drives/${m[1].toLowerCase()}/items/${encodeURIComponent(decodeURIComponent(i[1]))}?$select=id,name,parentReference`)}
+    if(!r.ok){log("Öffnen fehlgeschlagen. "+await why(r),"bad");return}}
   const it=await r.json();file={d:it.parentReference.driveId,i:it.id};ls.set("file",JSON.stringify(file));ui();log("Datei geöffnet: "+it.name,"ok")};
 
 /* Lesen: erst Versionskennung, dann Inhalt. So gilt beim Speichern höchstens eine ältere Kennung (sicher). */
