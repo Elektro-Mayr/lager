@@ -2587,7 +2587,7 @@ function paintSync(){const b=document.querySelector(".sync");if(!b)return;const 
  b.className="sync "+m[0];b.firstElementChild.textContent=m[1]}
 setInterval(()=>{if(document.visibilityState=="visible"&&ME.ready)sync()},15000);
 addEventListener("online",()=>sync());addEventListener("offline",()=>{SYNC={state:"offline"};paintSync()});
-document.addEventListener("visibilitychange",()=>{if(document.visibilityState=="visible"&&ME.ready)sync()});
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState=="visible"&&ME.ready){sync();backupNow().catch(()=>{})}});
 
 /* ============ Fotos (eigene Datei fotos.json in OneDrive) ============ */
 const idb={db:null,open(){return this.db||(this.db=new Promise((res,rej)=>{try{const r=indexedDB.open("lv",1);r.onupgradeneeded=()=>r.result.createObjectStore("kv");r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}}))},
@@ -2789,7 +2789,7 @@ ${items.slice(0,150).map(x=>`<label class="line" style="align-items:center;curso
 ${first.length?`<div class="labprev">${first.map(x=>labelHtml(x,L.size,L.frame)).join("")}</div>`:""}
 <div class="btns" style="margin-top:12px"><button class="pri" data-a="labprint">${n?`${n} Etikett${n==1?"":"en"} drucken`:"Drucken"}</button></div>`},
  pers:()=>D.users.map(u=>`<div style="padding:12px 0;border-bottom:1px solid var(--line)"><b style="font-weight:500">${esc(u.name)}</b><div class="sub mute">${esc(u.email)}</div>${boss()?`<div class="two" style="margin-top:8px"><select data-role="${esc(u.email)}" aria-label="Rolle">${[["chef","Chef"],["lager","Lager"],["ma","Mitarbeiter"]].map(([k,n])=>`<option value="${k}" ${u.role==k?"selected":""}>${n}</option>`).join("")}</select>${u.email==myEmail()?"<span></span>":`<button class="sec" data-a="deluser" data-v="${esc(u.email)}">Entfernen</button>`}</div>`:`<div class="sub">${{chef:"Chef",lager:"Lager",ma:"Mitarbeiter"}[u.role]}</div>`}</div>`).join("")+(boss()?`<h3>Person einladen</h3><p class="sm mute" style="margin:0 0 6px">Die Person braucht ein Microsoft-Konto. Gib die E-Mail-Adresse dieses Kontos ein.</p><label class="fld">E-Mail<input id="ie" type="email" autocomplete="off"></label><div class="two"><label class="fld">Name<input id="in" autocomplete="off"></label><label class="fld">Rolle<select id="ir"><option value="ma">Mitarbeiter</option><option value="lager">Lager</option><option value="chef">Chef</option></select></label></div><div class="btns"><button class="pri" data-a="invite">Einladen</button></div><div id="invout"></div>`:""),
- konto:()=>`<dl><dt>Angemeldet als</dt><dd>${esc(myEmail())}</dd><dt>Rolle</dt><dd>${{chef:"Chef",lager:"Lager",ma:"Mitarbeiter"}[ME.role]}</dd><dt>Gespeichert in</dt><dd>OneDrive, Ordner ${FOLDER}</dd><dt>Warten auf Übertragung</dt><dd>${Q.length}</dd><dt>Stand</dt><dd>Version ${D.rev||0}</dd></dl><label class="fld">Mein Name<input id="myname" value="${esc(ME.name)}"></label><div class="btns"><button class="sec" data-a="savename">Namen speichern</button>${boss()?`<button class="sec" data-a="backup">Sicherung herunterladen</button><button class="sec" data-a="invlink">Einladungslink anzeigen</button>`:""}<button class="sec" data-a="logout">Abmelden</button></div><div id="invout"></div>`};
+ konto:()=>`<dl><dt>Angemeldet als</dt><dd>${esc(myEmail())}</dd><dt>Rolle</dt><dd>${{chef:"Chef",lager:"Lager",ma:"Mitarbeiter"}[ME.role]}</dd><dt>Gespeichert in</dt><dd>OneDrive, Ordner ${FOLDER}</dd><dt>Warten auf Übertragung</dt><dd>${Q.length}</dd><dt>Stand</dt><dd>Version ${D.rev||0}</dd>${boss()?`<dt>Letzte Sicherung in OneDrive</dt><dd>${esc((ls.get("lv.bk")||"noch keine").split("-").reverse().join("."))}</dd>`:""}</dl><label class="fld">Mein Name<input id="myname" value="${esc(ME.name)}"></label><div class="btns"><button class="sec" data-a="savename">Namen speichern</button>${boss()?`<button class="sec" data-a="bknow">Jetzt in OneDrive sichern</button><button class="sec" data-a="backup">Sicherung herunterladen</button><button class="sec" data-a="bkrest">Sicherung wiederherstellen</button><button class="sec" data-a="invlink">Einladungslink anzeigen</button>`:""}<button class="sec" data-a="logout">Abmelden</button></div><div id="invout"></div>`};
  $("scr").innerHTML=`<h1>Mehr</h1><div class="chips">${subs.map(([k,n])=>`<button class="${S.sub==k?"on":""}" data-a="sub" data-v="${k}">${n}</button>`).join("")}</div><div>${body[S.sub]()}</div>`;
  if($("lq"))$("lq").oninput=e=>{S.lab.q=e.target.value;const p=e.target.selectionStart;renderMehr();const n=$("lq");n.focus();n.setSelectionRange(p,p)}
  if($("aq"))$("aq").oninput=e=>{S.aq=e.target.value;const p=e.target.selectionStart;renderMehr();const n=$("aq");n.focus();n.setSelectionRange(p,p)}}
@@ -2839,6 +2839,9 @@ case"tmd":submit({op:"tm",tid:v,delta:-1});render();break;
 case"tmu":submit({op:"tm",tid:v,delta:1});render();break;
 case"newart":artForm("");break;
 case"scan":scanDialog();break;
+case"bknow":{toast("Sichere …");try{const r=await backupNow(true);toast(r=="ok"?"Sicherung in OneDrive angelegt":"Nur das Konto, in dem die Daten liegen, kann in OneDrive sichern. Nutze „Sicherung herunterladen“.")}catch(e){toast(e.message)}if(S.sub=="konto")renderMehr();break}
+case"bkrest":restoreDialog();break;
+case"rest":{const[id,nm]=v.split("|");if(!confirm(`Alle aktuellen Daten werden durch die Sicherung ${nm} ersetzt. Das lässt sich nicht rückgängig machen. Fortfahren?`))break;toast("Stelle wieder her …");const r=await gx(`/me/drive/items/${id}/content`);if(!r.ok)throw await ferr(r,"Sicherung lesen");await restoreData(JSON.parse(await r.text()));$("dlg").close();render();toast("Sicherung wiederhergestellt");break}
 case"takeat":{const l=D.lagers.some(x=>x.id==v)?"lager":v;S.tab="mat";S.mode="out";S.loc=l;S.cart={};$("dlg").close();render();break}
 case"labtyp":S.lab.typ=v;S.lab.q="";renderMehr();break;
 case"labsel":{const it=labItems();if(v=="all")it.forEach(x=>S.lab.sel[x.key]=1);else S.lab.sel={};renderMehr();break}
@@ -2887,6 +2890,7 @@ document.addEventListener("change",e=>{const t=e.target;
  if(t.id=="dest"){S.dest=t.value;renderCart()}
  else if(t.id=="site"){S.site=t.value;S.cart={};renderList();renderCart()}
  else if(t.id=="pf"){if(t.files&&t.files[0]){const id=t.dataset.art;shrink(t.files[0]).then(async d=>{await setFoto(id,d);itemSheet(id);if(S.tab=="mat")renderList();toast("Foto gespeichert")}).catch(e=>toast(e.message))}}
+ else if(t.id=="rfile"){const f=t.files&&t.files[0];if(f){f.text().then(async x=>{const o=JSON.parse(x);if(!confirm(`Alle aktuellen Daten werden durch die Datei ${f.name} ersetzt. Das lässt sich nicht rückgängig machen. Fortfahren?`))return;toast("Stelle wieder her …");await restoreData(o);$("dlg").close();render();toast("Sicherung wiederhergestellt")}).catch(e=>toast(e.message||"Die Datei konnte nicht gelesen werden."))}}
  else if(t.dataset.lab){if(t.checked)S.lab.sel[t.dataset.lab]=1;else delete S.lab.sel[t.dataset.lab];renderMehr()}
  else if(t.id=="labsize"){S.lab.size=t.value;renderMehr()}
  else if(t.id=="labframe"){S.lab.frame=t.value=="1";renderMehr()}
@@ -2895,6 +2899,31 @@ document.addEventListener("change",e=>{const t=e.target;
  else if(t.dataset.role){submit({op:"user",email:t.dataset.role,role:t.value});toast("Rolle geändert")}});
 document.addEventListener("input",e=>{const t=e.target;if(t.id=="q"){S.q=t.value;renderList()}else if(t.id=="bq"){S.bq=t.value;const p=t.selectionStart;renderBest();const n=$("bq");n.focus();n.setSelectionRange(p,p)}});
 document.addEventListener("keydown",e=>{if(e.key!="Enter")return;const t=e.target;if(t.dataset&&t.dataset.qty)t.blur();else if(t.id=="q"&&((/^\d{6,}$/.test(t.value.trim())&&D.arts.some(a=>a.ean&&normC(a.ean)==normC(t.value)))||/^LVM:/.test(t.value.trim()))){const m=handleCode(t.value.trim());S.q="";if(S.tab=="mat")renderMat();if(m)toast(m.replace(/&amp;/g,"&"))}else if(t.id=="scman"){const c=t.value.trim();if(c){const m=handleCode(c);if($("scmsg"))$("scmsg").innerHTML=m;t.value=""}}});
+
+/* ============ Tägliche Sicherung in OneDrive ============ */
+let OWN=null;
+async function isOwner(){if(OWN!==null)return OWN;try{const me=await gx("/me/drive?$select=id");if(!me.ok)return false;OWN=((await me.json()).id||"").toLowerCase()===String(cfg.d).toLowerCase();return OWN}catch(e){return false}}
+const todayS=()=>{const d=new Date();return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())};
+const BKDIR=`/me/drive/root:/${FOLDER}/Sicherungen`;
+async function backupNow(force){
+ if(!boss()||!CACHE||!cfg||!navigator.onLine)return"skip";
+ const day=todayS();if(!force&&ls.get("lv.bk")==day&&Date.now()-(+ls.get("lv.bkt")||0)<6*3600e3)return"ok";
+ if(!(await isOwner()))return"skip";
+ const r=await gx(`${BKDIR}/daten-${day}.json:/content?@microsoft.graph.conflictBehavior=replace`,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(CACHE.data)});
+ if(!r.ok)throw await ferr(r,"Sicherung");
+ ls.set("lv.bk",day);ls.set("lv.bkt",String(Date.now()));await pruneBackups();return"ok"}
+async function pruneBackups(){try{const r=await gx(`${BKDIR}:/children?$select=id,name&$top=200`);if(!r.ok)return;const l=(await r.json()).value.filter(x=>/^daten-\d{4}-\d\d-\d\d\.json$/.test(x.name)).sort((a,b)=>a.name<b.name?1:-1);for(const x of l.slice(30))await gx(`/me/drive/items/${x.id}`,{method:"DELETE"})}catch(e){}}
+async function listBackups(){const r=await gx(`${BKDIR}:/children?$select=id,name&$top=200`);if(r.status==404)return[];if(!r.ok)throw await ferr(r,"Sicherungen");return(await r.json()).value.filter(x=>/^daten-\d{4}-\d\d-\d\d\.json$/.test(x.name)).sort((a,b)=>a.name<b.name?1:-1)}
+async function restoreData(obj){
+ if(!obj||!Array.isArray(obj.arts)||!Array.isArray(obj.lagers)||!Array.isArray(obj.users))throw new Error("Das ist keine gültige Sicherung der Lagerverwaltung.");
+ for(let n=0;n<4;n++){const{etag,data}=await readRemote();obj.rev=(data.rev||0)+1;obj.done=[];if(!obj.foto)obj.foto=data.foto||null;
+  const me=obj.users.find(u=>u.email==myEmail());if(me)me.role="chef";else obj.users.push({email:myEmail(),name:ME.name,role:"chef"});
+  const r=await writeRemote(etag,obj);if(r.ok){const m=await r.json();CACHE={cfg,etag:m.eTag,data:obj};saveCache();Q=[];saveQ();recompute();return}
+  if(r.status!=412&&r.status!=409)throw await ferr(r,"Wiederherstellen")}
+ throw new Error("Das Wiederherstellen hat nicht geklappt. Bitte versuche es noch einmal.")}
+async function restoreDialog(){openDlg('<h2>Aus Sicherung wiederherstellen</h2><div class="msg">Lade Sicherungen …</div>');
+ let l=[],err="";try{l=await listBackups()}catch(e){err=e.message}
+ openDlg(`<h2>Aus Sicherung wiederherstellen</h2><p class="sm mute" style="margin:6px 0 0">Alle aktuellen Daten werden durch den gewählten Stand ersetzt. Der Stand von vorher ist danach weg. Lade vorher mit „Sicherung herunterladen“ eine Kopie.</p>${err?`<div class="msg bad">${esc(err)}</div>`:""}${l.length?l.slice(0,30).map(x=>`<button class="tr" data-a="rest" data-v="${x.id}|${esc(x.name)}"><span><b>${esc(x.name.replace("daten-","").replace(".json","").split("-").reverse().join("."))}</b></span><span class="mute">Wiederherstellen</span></button>`).join(""):'<div class="empty">Keine automatischen Sicherungen gefunden.</div>'}<label class="fld" style="margin-top:14px">Oder aus einer heruntergeladenen Datei<input id="rfile" type="file" accept=".json,application/json"></label><div class="btns"><button class="sec" data-a="dclose">Abbrechen</button></div>`)}
 
 /* ============ Eigene QR-Codes und Etiketten ============ */
 const codeOf=(k,id)=>"LVM:"+k+":"+id;
@@ -2980,7 +3009,7 @@ async function startApp(){
  const em=myEmail();ME.email=em;
  if(!D.users.some(u=>u.email==em)){submit({op:"user",email:em,name:acct.name||em.split("@")[0],role:"ma"})}
  const u=D.users.find(x=>x.email==em);ME.role=u?u.role:"ma";ME.name=u?u.name:(acct.name||em);ME.ready=true;
- $("start").hidden=true;$("app").hidden=false;render();sync();setTimeout(ensureFoto,1500)}
+ $("start").hidden=true;$("app").hidden=false;render();sync();setTimeout(()=>{ensureFoto();backupNow().catch(()=>{})},2500)}
 async function boot(){
  loadLocal();await loadFotos();await authInit();
  if(!acct){screenLogin();return}
