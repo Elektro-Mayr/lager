@@ -2643,7 +2643,8 @@ const S={trade:"e",tab:"mat",sub:"verlauf",mode:"out",loc:"lager",dest:"",site:"
 const chef=()=>ME.role=="chef"||ME.role=="lager",boss=()=>ME.role=="chef";
 const uname=e=>{const u=D.users.find(x=>x.email==e);return u?u.name:(e||"").split("@")[0]};
 const FAV=()=>{try{return JSON.parse(ls.get("lv.fav."+myEmail())||"[]")}catch(e){return[]}};
-const items=()=>D.arts.filter(i=>i.t==S.trade);
+const byN=(a,b)=>String(a.name).localeCompare(String(b.name),"de",{numeric:true,sensitivity:"base"});
+const items=()=>D.arts.filter(i=>i.t==S.trade).sort(byN);
 const ix=id=>D.arts.find(i=>i.id==id);
 const locName=id=>id=="lager"?"Lager":!id?"Lieferung":(D.lagers.find(l=>l.id==id)||D.vehicles.find(v=>v.id==id)||D.sites.find(s=>s.id==id)||{name:"?"}).name;
 const visLocs=()=>[{id:"lager",name:"Lager"},...D.vehicles.filter(v=>chef()||v.ma.includes(myEmail()))];
@@ -2734,7 +2735,7 @@ function renderBau(){
   const st=k=>{const t=tot[k]||0,p=pd[k]||0;return p>=t-1e-4?"paid":p>0?"part":"open"},rest=k=>Math.max(0,(tot[k]||0)-(pd[k]||0));
   const nPaid=cf?ids.filter(k=>st(k)=="paid").length:0,nOpen=cf?ids.length-nPaid:0,val=cf?ids.reduce((t,k)=>t+rest(k)*(ix(k).pr||0),0):0;
   const f=S.bpf||"alle",vis=ids.filter(k=>!cf||f=="alle"||(f=="open"&&st(k)!="paid")||(f=="paid"&&st(k)=="paid"));
-  const g={};vis.forEach(k=>{const i=ix(k);(g[i.k]=g[i.k]||[]).push([i,m[k],k])});
+  const g={};vis.sort((a,b)=>byN(ix(a),ix(b))).forEach(k=>{const i=ix(k);(g[i.k]=g[i.k]||[]).push([i,m[k],k])});
   const lg=D.log.filter(e=>(e.to==s.id||e.from==s.id)&&(chef()||e.u==myEmail())).slice(0,8);
   const row=([i,q,k])=>{const t=cf?st(k):"";return `<div class="line pl ${t}">${cf?`<button class="chk ${t=="paid"?"on":t=="part"?"half":""}" data-a="pay" data-v="${s.id}|${k}" role="checkbox" aria-checked="${t=="paid"}" aria-label="Bezahlt"></button>`:""}<span class="pn">${esc(i.name)}<span class="sub"> · ${esc(i.h||"")}${t=="part"?` · noch offen: ${nf(rest(k))} ${esc(i.e)}`:""}</span></span><b>${nf(q)} ${esc(i.e)}</b></div>`};
   $("scr").innerHTML=`<button class="back" data-a="sback">‹ Alle Baustellen</button><h1>${esc(s.name)}</h1><p class="mute" style="margin:6px 0 0">${cf?"Gesamter Verbrauch":"Deine Buchungen"} auf dieser Baustelle.</p>
@@ -2752,12 +2753,12 @@ const tAt=t=>t.at[0]=="ma"?"bei "+uname(t.at[1]):locName(t.at[1]);
 const tcls=t=>t.z!="ok"?"bad":tOut(t)?"out":"";
 function renderWerk(){const q=(S.tq||"").toLowerCase();
  const ok=t=>(!q||(t.name+t.h+t.sn).toLowerCase().includes(q))&&(!S.tc||t.k==S.tc)&&(S.tf=="alle"||(S.tf=="out"&&tOut(t))||(S.tf=="mine"&&t.at[0]=="ma"&&t.at[1]==myEmail())||(S.tf=="bad"&&t.z!="ok"));
- const r=D.tools.filter(ok),row=t=>`<button class="tr" data-a="tinfo" data-v="${t.id}"><span><b>${esc(t.name)}</b><span class="sub">${esc(t.h||"")}${t.sn?" · "+esc(t.sn):""}</span><span class="st"><i class="dot ${tcls(t)}"></i>${t.z!="ok"?"Defekt · ":""}${esc(tAt(t))}</span></span></button>`;
+ const r=D.tools.filter(ok).sort(byN),row=t=>`<button class="tr" data-a="tinfo" data-v="${t.id}"><span><b>${esc(t.name)}</b><span class="sub">${esc(t.h||"")}${t.sn?" · "+esc(t.sn):""}</span><span class="st"><i class="dot ${tcls(t)}"></i>${t.z!="ok"?"Defekt · ":""}${esc(tAt(t))}</span></span></button>`;
  let list;
  if(!r.length)list=`<div class="empty">${D.tools.length?"Nichts gefunden.":"Noch kein Werkzeug angelegt."}</div>`;
  else if(S.tc)list=r.map(row).join("");
  else{list=D.tcats.filter(c=>r.some(t=>t.k==c)).map(c=>`<div class="grp">${dc(c)}${esc(c)}</div>`+r.filter(t=>t.k==c).map(row).join("")).join("");const o=r.filter(t=>!D.tcats.includes(t.k));if(o.length)list+=`<div class="grp">Ohne Kategorie</div>`+o.map(row).join("")}
- const tm=D.small.filter(m=>S.tf=="alle"&&(!S.tc||m.k==S.tc)&&(!q||m.name.toLowerCase().includes(q)));
+ const tm=D.small.filter(m=>S.tf=="alle"&&(!S.tc||m.k==S.tc)&&(!q||m.name.toLowerCase().includes(q))).sort(byN);
  $("scr").innerHTML=`<div class="top2"><h1>Werkzeug</h1>${chef()?`<button class="link" data-a="tnew">+ Neu</button>`:""}</div><input id="tq" type="search" placeholder="Name, Hersteller oder Seriennummer" aria-label="Werkzeug suchen" value="${esc(S.tq||"")}" style="margin-top:14px" autocomplete="off">
 <div class="chips" role="group" aria-label="Kategorie"><button class="${!S.tc?"on":""}" data-a="tc" data-v="">Alle</button>${D.tcats.map(c=>`<button class="${S.tc==c?"on":""}" data-a="tc" data-v="${esc(c)}">${dc(c)}${esc(c)}</button>`).join("")}</div>
 <div class="chips sub" role="group" aria-label="Status">${[["alle","Alle"],["out","Ausgeliehen"],["mine","Bei mir"],["bad","Defekt"]].map(([k,n])=>`<button class="${S.tf==k?"on":""}" data-a="tf" data-v="${k}">${n}</button>`).join("")}</div>
@@ -2835,7 +2836,7 @@ function renderMehr(){const subs=chef()?[["verlauf","Verlauf"],["art","Artikel"]
  if(!subs.some(s=>s[0]==S.sub))S.sub="verlauf";
  const body={
  verlauf:()=>{const l=D.log.filter(e=>chef()||e.u==myEmail()).slice(0,40);return(chef()?"":'<p class="mute">Du siehst deine eigenen Buchungen.</p>')+(l.map(logRow).join("")||'<div class="empty">Noch keine Buchungen.</div>')},
- art:()=>{const q=S.aq.toLowerCase(),l=D.arts.filter(a=>!q||(a.name+a.h+a.k+(a.ean||"")+(a.nr||"")+(a.bez||"")).toLowerCase().includes(q));return `<button class="pri" data-a="newart" style="margin-bottom:12px">+ Neuen Artikel anlegen</button><div class="mute" style="margin-bottom:8px">${D.arts.length} Artikel</div><input id="aq" type="search" placeholder="Artikel suchen" value="${esc(S.aq)}" autocomplete="off">`+l.slice(0,80).map(a=>`<button class="tr" data-a="info" data-v="${a.id}"><span><b>${esc(a.name)}</b><span class="sub">${a.t=="e"?"Elektro":"Heizung / Sanitär"} · ${esc(a.h||"")} · ${esc(a.k)}</span></span><span class="mute">›</span></button>`).join("")+(l.length>80?`<div class="sm mute" style="padding:10px 0">Es werden die ersten 80 gezeigt. Nutze die Suche.</div>`:"")||'<div class="empty">Keine Artikel.</div>'},
+ art:()=>{const q=S.aq.toLowerCase(),l=D.arts.filter(a=>!q||(a.name+a.h+a.k+(a.ean||"")+(a.nr||"")+(a.bez||"")).toLowerCase().includes(q)).sort(byN);return `<button class="pri" data-a="newart" style="margin-bottom:12px">+ Neuen Artikel anlegen</button><div class="mute" style="margin-bottom:8px">${D.arts.length} Artikel</div><input id="aq" type="search" placeholder="Artikel suchen" value="${esc(S.aq)}" autocomplete="off">`+l.slice(0,80).map(a=>`<button class="tr" data-a="info" data-v="${a.id}"><span><b>${esc(a.name)}</b><span class="sub">${a.t=="e"?"Elektro":"Heizung / Sanitär"} · ${esc(a.h||"")} · ${esc(a.k)}</span></span><span class="mute">›</span></button>`).join("")+(l.length>80?`<div class="sm mute" style="padding:10px 0">Es werden die ersten 80 gezeigt. Nutze die Suche.</div>`:"")||'<div class="empty">Keine Artikel.</div>'},
  lager:()=>D.lagers.map(l=>`<div class="line" style="align-items:center"><b style="font-weight:500">${esc(l.name)}</b><span><span class="mute">${D.arts.filter(i=>(i.s[l.id]||0)>0).length} Artikel</span> <button class="link" style="min-height:36px;margin-left:8px" data-a="labone" data-v="l:${l.id}">Etikett</button></span></div>`).join("")+`<div class="add"><input id="nl" placeholder="Name des neuen Lagers" aria-label="Neues Lager"><button class="sec" data-a="addl">Anlegen</button></div>`,
  fz:()=>D.vehicles.map(v=>`<div style="padding:12px 0;border-bottom:1px solid var(--line)"><div class="top2"><b style="font-weight:500">${esc(v.name)}</b><button class="link" style="min-height:36px" data-a="labone" data-v="v:${v.id}">Etikett</button></div><div class="sub mute" style="margin:2px 0 6px">Zugewiesen:</div>${D.users.map(u=>`<label style="display:inline-flex;align-items:center;gap:8px;margin:0 16px 6px 0;min-height:36px"><input type="checkbox" style="width:22px;min-height:22px;height:22px" data-vm="${v.id}|${esc(u.email)}" ${v.ma.includes(u.email)?"checked":""}>${esc(u.name)}</label>`).join("")}</div>`).join("")+`<div class="add"><input id="nv" placeholder="Name oder Kennzeichen" aria-label="Neues Fahrzeug"><button class="sec" data-a="addv">Anlegen</button></div>`,
  bs:()=>D.sites.map(s=>`<div class="line"><b style="font-weight:500">${esc(s.name)}</b></div>`).join("")+`<div class="add"><input id="nb" placeholder="Name der Baustelle" aria-label="Neue Baustelle"><button class="sec" data-a="addb">Anlegen</button></div>`,
@@ -3004,7 +3005,7 @@ function labItems(){const q=S.lab.q.trim().toLowerCase(),t=S.lab.typ;let l=[];
  if(t=="tool")l=D.tools.map(x=>({kind:"t",id:x.id,name:x.name,sub:[x.h,x.sn].filter(Boolean).join(" · ")||x.k}));
  else if(t=="art")l=D.arts.map(x=>({kind:"a",id:x.id,name:x.name,sub:[x.h,x.ort?"Platz "+x.ort:x.k].filter(Boolean).join(" · ")}));
  else l=[...D.lagers.map(x=>({kind:"l",id:x.id,name:x.name,sub:"Lager"})),...D.vehicles.map(x=>({kind:"v",id:x.id,name:x.name,sub:"Fahrzeug"}))];
- l.forEach(x=>x.key=x.kind+":"+x.id);return l.filter(x=>!q||(x.name+" "+x.sub).toLowerCase().includes(q))}
+ l.forEach(x=>x.key=x.kind+":"+x.id);return l.filter(x=>!q||(x.name+" "+x.sub).toLowerCase().includes(q)).sort(byN)}
 function labAll(){return[...D.tools.map(x=>({kind:"t",id:x.id,name:x.name,sub:[x.h,x.sn].filter(Boolean).join(" · ")||x.k})),...D.arts.map(x=>({kind:"a",id:x.id,name:x.name,sub:[x.h,x.ort?"Platz "+x.ort:x.k].filter(Boolean).join(" · ")})),...D.lagers.map(x=>({kind:"l",id:x.id,name:x.name,sub:"Lager"})),...D.vehicles.map(x=>({kind:"v",id:x.id,name:x.name,sub:"Fahrzeug"}))].map(x=>({...x,key:x.kind+":"+x.id}))}
 function labPrint(){const sel=labAll().filter(x=>S.lab.sel[x.key]);if(!sel.length){toast("Wähle zuerst etwas aus.");return}
  $("printarea").innerHTML=sel.map(x=>labelHtml(x,S.lab.size,S.lab.frame)).join("");document.body.classList.add("printing");
