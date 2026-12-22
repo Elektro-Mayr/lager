@@ -164,6 +164,21 @@ input[type=checkbox]{accent-color:var(--acc)}
 @media(max-width:480px){.sync.ok span,.sync.busy span{display:none}.sync.ok,.sync.busy{padding:0 8px}}
 .qrbox{display:flex;gap:14px;align-items:center;margin:14px 0 4px;padding:12px;background:var(--sur);border-radius:var(--r)}
 .qrp{width:84px;height:84px;flex:none;background:#fff;border-radius:6px;overflow:hidden}.qrp svg{width:100%;height:100%;display:block}
+.pics{display:flex;gap:8px;overflow-x:auto;margin-top:12px;padding-bottom:4px}
+.pw{position:relative;flex:none}.pw img{display:block;height:200px;width:auto;max-width:78vw;border-radius:var(--r);object-fit:contain;background:var(--sur)}
+.xx{position:absolute;top:6px;right:6px;width:36px;height:36px;min-height:0;padding:0;border-radius:50%;background:#000b;color:#fff;font-size:22px;line-height:1}
+.picrow{display:flex;gap:10px;flex-wrap:wrap}.pthumb{position:relative;width:88px;height:88px;border-radius:8px;overflow:hidden;background:var(--sur)}.pthumb img{width:100%;height:100%;object-fit:cover;display:block}
+.pthumb button{position:absolute;top:3px;right:3px;width:30px;height:30px;min-height:0;padding:0;border-radius:50%;background:#000b;color:#fff;font-size:19px;line-height:1}
+.fsec{margin-top:26px;padding-top:4px;border-top:1px solid var(--line)}
+.fbar{position:sticky;bottom:calc(70px + env(safe-area-inset-bottom));display:flex;gap:10px;padding:14px 0 8px;margin-top:18px;background:linear-gradient(rgba(255,255,255,0),#fff 28%);z-index:5}.fbar .pri,.fbar .sec{flex:1}
+@media(min-width:960px){.fbar{bottom:0}}
+.chk{position:relative;width:44px;height:44px;flex:none;min-height:0;padding:0;margin:-8px 4px -8px -8px;background:none;border:0}
+.chk::before{content:"";position:absolute;inset:9px;border:2px solid #9aa5a0;border-radius:6px;background:#fff}
+.chk.on::before{background:var(--acc);border-color:var(--acc)}
+.chk.on::after{content:"";position:absolute;left:17px;top:12px;width:7px;height:14px;border:solid #fff;border-width:0 3px 3px 0;transform:rotate(45deg)}
+.chk.half::before{border-color:var(--acc)}.chk.half::after{content:"";position:absolute;left:15px;top:20px;width:14px;height:3px;background:var(--acc)}
+.pl{align-items:center;justify-content:flex-start}.pl .pn{flex:1;min-width:0}.pl.paid .pn{color:var(--mute)}
+.paysum{display:flex;flex-direction:column;gap:2px;margin:14px 0 4px;padding:12px 14px;background:var(--sur);border-radius:var(--r)}
 
 .mode button{padding:0 4px;font-size:15px}
 .sync{white-space:nowrap}
@@ -2494,7 +2509,7 @@ const FOLDER="Lagerverwaltung-Mayr",FILE="daten.json";
 
 /* ============ Datenmodell (liegt als daten.json in OneDrive) ============ */
 const isSite=id=>!!id&&id[0]=="s";
-const emptyDB=(email,name)=>({v:1,rev:0,users:[{email,name,role:"chef"}],lagers:[{id:"l1",name:"Hauptlager"}],vehicles:[],sites:[],arts:[],tcats:["Elektrowerkzeug","Messtechnik","Presswerkzeug","Leitern","Handwerkzeug","Sonstiges"],tools:[],small:[],use:{},log:[],done:[],foto:null});
+const emptyDB=(email,name)=>({v:1,rev:0,users:[{email,name,role:"chef"}],lagers:[{id:"l1",name:"Hauptlager"}],vehicles:[],sites:[],arts:[],tcats:["Elektrowerkzeug","Messtechnik","Presswerkzeug","Leitern","Handwerkzeug","Sonstiges"],tools:[],small:[],use:{},log:[],done:[],foto:null,paid:{}});
 function sampleDB(email,name){const db=emptyDB(email,name);
 db.lagers=[{id:"l1",name:"Hauptlager"},{id:"l2",name:"Lager 2"}];db.vehicles=[{id:"v1",name:"Fahrzeug 1",ma:[]},{id:"v2",name:"Fahrzeug 2",ma:[]}];db.sites=[{id:"s1",name:"Baustelle Muster A"},{id:"s2",name:"Baustelle Muster B"}];
 const A=[["e","NYM-J 3x1,5","Lapp","Kabel","m",100,"A-01",.62,[180,0,30,0],"Mantelleitung für feste Verlegung in trockenen Räumen, Ring 50 m."],["e","NYM-J 5x2,5","Lapp","Kabel","m",50,"A-02",1.85,[35,12,0,0],"Mantelleitung, fünfadrig."],["e","Schuko-Steckdose","Gira","Steckdosen","Stk",20,"B-01",4.9,[42,0,5,0],"Steckdoseneinsatz mit Berührungsschutz."],["e","Wippschalter-Einsatz","Busch-Jaeger","Schalter","Stk",15,"B-02",3.6,[8,10,0,3],"Wippschalter Ausschaltung, 10 AX."],["e","LS-Schalter B16","Hager","Sicherungen","Stk",10,"C-01",6.8,[24,0,6,0],"Leitungsschutzschalter 1-polig, B, 16 A."],["e","Verbindungsklemme 3-polig","Wago","Kleinmaterial","Stk",100,"D-01",.19,[350,0,60,0],"Verbindungsklemme 221."],["h","Kupferrohr 15 mm","Wieland","Rohre","m",30,"R-01",6.4,[80,0,12,0],"Kupferrohr hart, 15 x 1 mm."],["h","Pressfitting Winkel 90° 15 mm","Viega","Fittings","Stk",20,"F-01",3.2,[60,0,8,0],"Pressfitting Kupfer."],["h","Kugelhahn 1/2\"","Oventrop","Armaturen","Stk",10,"G-01",9.8,[16,0,2,0],"Kugelhahn Innengewinde."],["h","Gewindedichtband PTFE","Rothenberger","Dichtung","Stk",20,"H-01",1.1,[40,0,6,0],"Dichtband 12 m."]];
@@ -2525,6 +2540,7 @@ case"site":db.sites.push({id:o.nid,name:o.name});break;
 case"tcat":if(!db.tcats.includes(o.name))db.tcats.push(o.name);break;
 case"tcatdel":db.tcats=db.tcats.filter(c=>c!=o.name);break;
 case"fotoid":db.foto=o.f;break;
+case"paid":{db.paid=db.paid||{};const p=(db.paid[o.site]=db.paid[o.site]||{});for(const l of o.lines){if(l.q>0)p[l.i]=l.q;else delete p[l.i]}break}
 case"user":{const u=db.users.find(x=>x.email==o.email);if(u){if(o.name)u.name=o.name;if(o.role)u.role=o.role}else db.users.push({email:o.email,name:o.name||o.email.split("@")[0],role:o.role||"ma"});break}
 case"userdel":db.users=db.users.filter(x=>x.email!=o.email);db.vehicles.forEach(v=>v.ma=v.ma.filter(m=>m!=o.email));break;
 case"tool":db.tools.push(o.tool);break;
@@ -2580,7 +2596,7 @@ async function sync(){
  finally{syncing=false}
  recompute();paintSync();if(changed)softRender();if(again){again=false;sync()}}
 let pendingRender=false;
-function softRender(){if(!D||!ME.ready)return;const a=document.activeElement;if($("dlg").open||(a&&/INPUT|SELECT|TEXTAREA/.test(a.tagName))){pendingRender=true;return}render()}
+function softRender(){if(!D||!ME.ready)return;if(S.draft){pendingRender=true;return}const a=document.activeElement;if($("dlg").open||(a&&/INPUT|SELECT|TEXTAREA/.test(a.tagName))){pendingRender=true;return}render()}
 document.addEventListener("focusout",()=>{setTimeout(()=>{if(pendingRender&&!$("dlg").open){pendingRender=false;softRender()}},300)});
 function paintSync(){const b=document.querySelector(".sync");if(!b)return;const n=Q.length,w=n?` · ${n} wartend`:"";
  const m={ok:["ok","Online"+w],busy:["busy","Abgleich …"],offline:["off","Offline"+w],err:["bad","Fehler"+w],auth:["bad","Anmelden"]}[SYNC.state]||["ok","Online"];
@@ -2596,7 +2612,8 @@ const idb={db:null,open(){return this.db||(this.db=new Promise((res,rej)=>{try{c
 let FOTO={},PEND={},FST={};
 async function loadFotos(){const a=await idb.get("fotos");if(a){FOTO=a.map||{};FST={etag:a.etag}}PEND=(await idb.get("pend"))||{}}
 const saveFotos=()=>idb.set("fotos",{etag:FST.etag,map:FOTO}),savePend=()=>idb.set("pend",PEND);
-const foto=id=>PEND[id]!==undefined?PEND[id]:FOTO[id];
+const pics=id=>{const v=PEND[id]!==undefined?PEND[id]:FOTO[id];return!v?[]:Array.isArray(v)?v:[v]},foto=id=>pics(id)[0];
+const MAXPIC=6;
 async function syncFotos(){
  if(!D||!D.foto)return;const u=`/drives/${D.foto.d}/items/${D.foto.i}`;
  for(let n=0;n<8;n++){
@@ -2622,7 +2639,7 @@ async function setFoto(id,data){PEND[id]=data;await savePend();sync()}
 
 /* ============ Hilfen auf Basis der Daten ============ */
 const ME={ready:false,role:"ma",name:"",email:""};
-const S={trade:"e",tab:"mat",sub:"verlauf",mode:"out",loc:"lager",dest:"",site:"",cat:"",her:"",q:"",fav:0,cart:{},sopen:null,tf:"alle",tq:"",tc:"",bq:"",bf:"alle",bx:{},aq:"",lab:{typ:"tool",sel:{},size:"m",q:"",frame:true}};
+const S={trade:"e",tab:"mat",sub:"verlauf",mode:"out",loc:"lager",dest:"",site:"",cat:"",her:"",q:"",fav:0,cart:{},sopen:null,tf:"alle",tq:"",tc:"",bq:"",bf:"alle",bx:{},aq:"",bpf:"alle",draft:null,lab:{typ:"tool",sel:{},size:"m",q:"",frame:true}};
 const chef=()=>ME.role=="chef"||ME.role=="lager",boss=()=>ME.role=="chef";
 const uname=e=>{const u=D.users.find(x=>x.email==e);return u?u.name:(e||"").split("@")[0]};
 const FAV=()=>{try{return JSON.parse(ls.get("lv.fav."+myEmail())||"[]")}catch(e){return[]}};
@@ -2645,7 +2662,7 @@ const park=()=>{if($("cartp").parentNode!==document.body)document.body.appendChi
 function renderFrame(){
  $("nav").innerHTML=`<div class="logo">Lagerverwaltung-Mayr</div>`+TABS.map(([k,n])=>`<button class="nb ${S.tab==k?"on":""}" data-a="tab" data-v="${k}"><svg viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>${n}</button>`).join("");
  $("top").innerHTML=`<div class="brand">Lagerverwaltung-Mayr</div><div class="tools"><button class="ib" data-a="scan" aria-label="Strichcode oder QR-Code scannen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V5h4M20 9V5h-4M4 15v4h4M20 15v4h-4M8 12h8"/></svg></button><button class="sync ok" data-a="syncnow" aria-label="Abgleich"><span>Online</span></button><button class="who" data-a="konto">${esc(ME.name.split(" ")[0]||"Konto")}</button></div><div class="trade"><button class="${S.trade=="e"?"on":""}" data-a="trade" data-v="e">Elektro</button><button class="${S.trade=="h"?"on":""}" data-a="trade" data-v="h">Heizung / Sanitär</button></div>`;paintSync()}
-function render(){if(!D)return;park();renderFrame();({mat:renderMat,best:renderBest,bau:renderBau,werk:renderWerk,mehr:renderMehr})[S.tab]();if(S.tab!="mat"){$("barsum").hidden=true;$("cartp").classList.remove("on");$("scrim").classList.remove("on")}}
+function render(){if(!D)return;park();renderFrame();if(S.draft){renderForm();$("barsum").hidden=true;$("cartp").classList.remove("on");$("scrim").classList.remove("on");return}({mat:renderMat,best:renderBest,bau:renderBau,werk:renderWerk,mehr:renderMehr})[S.tab]();if(S.tab!="mat"){$("barsum").hidden=true;$("cartp").classList.remove("on");$("scrim").classList.remove("on")}}
 
 /* ============ Material buchen ============ */
 const MODES=()=>[["out","Entnehmen"],["ret","Zurückgeben"],...(chef()?[["in","Wareneingang"]]:[])];
@@ -2682,7 +2699,7 @@ function renderList(){const m=S.mode,out=m=="out",q=S.q.trim().toLowerCase(),fv=
  else if(S.cat||q||S.fav)h=r.map(row).join("");
  else{const g={};r.forEach(i=>(g[i.k]=g[i.k]||[]).push(i));h=Object.keys(g).sort().map(k=>`<div class="grp">${dc(k)}${esc(k)}</div>`+g[k].map(row).join("")).join("")}
  if(hidden.length&&out)h+=`<div class="sm mute" style="margin-top:18px">${hidden.length} weitere Artikel haben hier keinen Bestand. Suche nach dem Namen, um zu sehen, wo sie liegen.</div>`;
- if(m=="in"&&chef())h+=`<div style="margin-top:14px"><button class="link" data-a="newart">+ Neuen Artikel anlegen</button></div>`;
+ if(chef())h+=`<div style="margin-top:18px"><button class="sec" style="width:100%" data-a="newart">+ Artikel fehlt? Neu anlegen</button></div>`;
  $("list").innerHTML=h}
 const cartLines=()=>Object.keys(S.cart).map(id=>[ix(id),S.cart[id]]).filter(x=>x[0]);
 function routeText(){return S.mode=="out"?`<b>${esc(locName(S.loc))}</b> → <b>${esc(locName(S.dest))}</b>`:S.mode=="ret"?`<b>${esc(locName(S.site))}</b> → <b>${esc(locName(S.loc))}</b>`:`Wareneingang → <b>${esc(locName(S.loc))}</b>`}
@@ -2711,11 +2728,22 @@ const logRow=e=>{const k=e.k=="ret"?"Zurückgegeben":e.k=="in"?"Wareneingang":e.
  const route=e.k=="in"||e.k=="fix"?esc(locName(e.to)):`${esc(locName(e.from))} → ${esc(locName(e.to))}`;
  return `<div class="logrow"><b style="font-weight:500">${k}: ${nf(e.q)} ${esc(e.e)} ${esc(e.n)}</b><small>${route} · ${esc(uname(e.u))} · ${fmtD(e.t)}${w?' · <span class="wait">wartet auf Übertragung</span>':""}</small></div>`};
 function renderBau(){
+
  if(S.sopen){const s=D.sites.find(x=>x.id==S.sopen);if(!s){S.sopen=null;return renderBau()}
-  const m=useMap(s.id,chef()?null:myEmail()),ids=Object.keys(m).filter(k=>m[k]>0.0001&&ix(k));const g={};ids.forEach(k=>{const i=ix(k);(g[i.k]=g[i.k]||[]).push([i,m[k]])});
+  const tot=useMap(s.id),m=useMap(s.id,chef()?null:myEmail()),ids=Object.keys(m).filter(k=>m[k]>0.0001&&ix(k)),pd=(D.paid||{})[s.id]||{},cf=chef();
+  const st=k=>{const t=tot[k]||0,p=pd[k]||0;return p>=t-1e-4?"paid":p>0?"part":"open"},rest=k=>Math.max(0,(tot[k]||0)-(pd[k]||0));
+  const nPaid=cf?ids.filter(k=>st(k)=="paid").length:0,nOpen=cf?ids.length-nPaid:0,val=cf?ids.reduce((t,k)=>t+rest(k)*(ix(k).pr||0),0):0;
+  const f=S.bpf||"alle",vis=ids.filter(k=>!cf||f=="alle"||(f=="open"&&st(k)!="paid")||(f=="paid"&&st(k)=="paid"));
+  const g={};vis.forEach(k=>{const i=ix(k);(g[i.k]=g[i.k]||[]).push([i,m[k],k])});
   const lg=D.log.filter(e=>(e.to==s.id||e.from==s.id)&&(chef()||e.u==myEmail())).slice(0,8);
-  $("scr").innerHTML=`<button class="back" data-a="sback">‹ Alle Baustellen</button><h1>${esc(s.name)}</h1><p class="mute" style="margin:6px 0 0">${chef()?"Gesamter Verbrauch":"Deine Buchungen"} auf dieser Baustelle.</p>${ids.length?Object.keys(g).sort().map(k=>`<div class="grp">${dc(k)}${esc(k)}</div>`+g[k].map(([i,q])=>`<div class="line"><span>${esc(i.name)}<span class="sub"> · ${esc(i.h||"")}</span></span><b>${nf(q)} ${esc(i.e)}</b></div>`).join("")).join(""):'<div class="empty">Noch kein Material gebucht.</div>'}<h3>Letzte Buchungen</h3>${lg.map(logRow).join("")||'<div class="empty">Keine Buchungen.</div>'}`;return}
- $("scr").innerHTML=`<h1>Baustellen</h1><p class="mute" style="margin:6px 0 10px">Tippe auf eine Baustelle, um den Verbrauch zu sehen.</p>`+(D.sites.map(s=>{const m=useMap(s.id,chef()?null:myEmail()),n=Object.keys(m).filter(k=>m[k]>0.0001).length;return `<button class="tr" data-a="sopen" data-v="${s.id}"><span><b>${esc(s.name)}</b><span class="sub">${n} ${n==1?"Material":"Materialien"} gebucht</span></span><span class="mute">›</span></button>`}).join("")||`<div class="empty">Noch keine Baustelle angelegt.${chef()?'<br><button class="link" data-a="gosub" data-v="bs">Baustelle anlegen</button>':""}</div>`)}
+  const row=([i,q,k])=>{const t=cf?st(k):"";return `<div class="line pl ${t}">${cf?`<button class="chk ${t=="paid"?"on":t=="part"?"half":""}" data-a="pay" data-v="${s.id}|${k}" role="checkbox" aria-checked="${t=="paid"}" aria-label="Bezahlt"></button>`:""}<span class="pn">${esc(i.name)}<span class="sub"> · ${esc(i.h||"")}${t=="part"?` · noch offen: ${nf(rest(k))} ${esc(i.e)}`:""}</span></span><b>${nf(q)} ${esc(i.e)}</b></div>`};
+  $("scr").innerHTML=`<button class="back" data-a="sback">‹ Alle Baustellen</button><h1>${esc(s.name)}</h1><p class="mute" style="margin:6px 0 0">${cf?"Gesamter Verbrauch":"Deine Buchungen"} auf dieser Baustelle.</p>
+${cf&&ids.length?`<div class="paysum"><b>${nOpen?`${nOpen} ${nOpen==1?"Position":"Positionen"} offen`:"Alles bezahlt"}</b><span class="mute">${nPaid} von ${ids.length} bezahlt${val>0.005?` · offen ca. ${nf(val)} € zum Einkaufspreis`:""}</span></div>
+<div class="chips">${[["alle","Alle"],["open","Offen"],["paid","Bezahlt"]].map(([k,n])=>`<button class="${f==k?"on":""}" data-a="bpf" data-v="${k}">${n}</button>`).join("")}</div>`:""}
+${vis.length?Object.keys(g).sort().map(k=>`<div class="grp">${dc(k)}${esc(k)}</div>`+g[k].map(row).join("")).join(""):`<div class="empty">${ids.length?"Keine Positionen in dieser Ansicht.":"Noch kein Material gebucht."}</div>`}
+${cf&&ids.length?`<div class="btns" style="margin-top:14px"><button class="sec" data-a="payall" data-v="${s.id}|all">Alle als bezahlt markieren</button><button class="sec" data-a="payall" data-v="${s.id}|none">Alle wieder offen</button></div><p class="sm mute">Wird nach dem Abhaken weiteres Material gebucht, erscheint die Menge als offen.</p>`:""}
+<h3>Letzte Buchungen</h3>${lg.map(logRow).join("")||'<div class="empty">Keine Buchungen.</div>'}`;return}
+ $("scr").innerHTML=`<h1>Baustellen</h1><p class="mute" style="margin:6px 0 10px">Tippe auf eine Baustelle, um den Verbrauch zu sehen.</p>`+(D.sites.map(s=>{const m=useMap(s.id,chef()?null:myEmail()),n=Object.keys(m).filter(k=>m[k]>0.0001).length,pd=(D.paid||{})[s.id]||{},tt=useMap(s.id),op=chef()?Object.keys(tt).filter(k=>tt[k]>0.0001&&(pd[k]||0)<tt[k]-1e-4).length:0;return `<button class="tr" data-a="sopen" data-v="${s.id}"><span><b>${esc(s.name)}</b><span class="sub">${n} ${n==1?"Material":"Materialien"} gebucht${chef()&&n?(op?` · <span class="wait">${op} offen</span>`:" · alles bezahlt"):""}</span></span><span class="mute">›</span></button>`}).join("")||`<div class="empty">Noch keine Baustelle angelegt.${chef()?'<br><button class="link" data-a="gosub" data-v="bs">Baustelle anlegen</button>':""}</div>`)}
 
 /* ============ Werkzeug ============ */
 const ZN={ok:"In Ordnung",bad:"Defekt"};
@@ -2750,31 +2778,64 @@ function toolNew(){openDlg(`<h2>Werkzeug anlegen</h2><label class="fld">Art<sele
 
 /* ============ Artikel anlegen, bearbeiten, Info ============ */
 function itemSheet(id){const i=ix(id);if(!i)return;const fv=FAV().includes(i.id);
- openDlg(`<h2>${esc(i.name)}</h2><div class="mute" style="margin-top:4px">${esc(i.h||"")}${i.h?" · ":""}${esc(i.k)}</div>${foto(i.id)?`<img class="pic" alt="" src="${foto(i.id)}">`:`<div class="photo">Noch kein Foto</div>`}${chef()?`<div class="btns" style="margin-top:8px"><button class="sec" data-a="pickfoto" data-v="${i.id}">${foto(i.id)?"Foto ersetzen":"Foto aufnehmen"}</button>${foto(i.id)?`<button class="sec" data-a="delfoto" data-v="${i.id}">Foto entfernen</button>`:""}</div><input id="pf" type="file" accept="image/*" capture="environment" data-art="${i.id}" hidden>`:""}${i.txt?`<p style="margin:14px 0 0">${esc(i.txt)}</p>`:""}
+ openDlg(`<h2>${esc(i.name)}</h2><div class="mute" style="margin-top:4px">${esc(i.h||"")}${i.h?" · ":""}${esc(i.k)}</div>${pics(i.id).length?`<div class="pics">${pics(i.id).map((p,n)=>`<div class="pw"><img alt="" src="${p}">${chef()?`<button class="xx" data-a="delpic" data-v="${i.id}|${n}" aria-label="Bild entfernen">×</button>`:""}</div>`).join("")}</div>`:`<div class="photo">Noch kein Bild</div>`}${chef()&&pics(i.id).length<MAXPIC?`<div class="btns" style="margin-top:8px"><button class="sec" data-a="pickcam">Foto aufnehmen</button><button class="sec" data-a="pickgal">Bild auswählen</button></div><input id="pfc" type="file" accept="image/*" capture="environment" data-art="${i.id}" hidden><input id="pfg" type="file" accept="image/*" multiple data-art="${i.id}" hidden>`:""}${i.txt?`<p style="margin:14px 0 0">${esc(i.txt)}</p>`:""}
 <dl>${i.bez?`<dt>Bezeichnung</dt><dd>${esc(i.bez)}</dd>`:""}<dt>Artikelnummer</dt><dd>${esc(i.nr||"–")}</dd><dt>EAN</dt><dd>${esc(i.ean||"–")}</dd><dt>Lagerplatz</dt><dd>${esc(i.ort||"–")}</dd><dt>Einheit</dt><dd>${esc(i.e)}</dd>${chef()?`<dt>Mindestbestand</dt><dd>${nf(i.min||0)} ${esc(i.e)}</dd><dt>Einkaufspreis</dt><dd>${i.pr?nf(i.pr)+" € je "+esc(i.e):"–"}</dd>`:""}
 ${D.lagers.map(l=>`<dt>${esc(l.name)}</dt><dd>${nf(i.s[l.id]||0)} ${esc(i.e)}${chef()?` <button class="link" style="min-height:32px;margin-left:8px" data-a="fixq" data-v="${i.id}|${l.id}">ändern</button>`:""}</dd>`).join("")}${D.vehicles.filter(v=>chef()||v.ma.includes(myEmail())).map(v=>`<dt>${esc(v.name)}</dt><dd>${nf(i.s[v.id]||0)} ${esc(i.e)}${chef()?` <button class="link" style="min-height:32px;margin-left:8px" data-a="fixq" data-v="${i.id}|${v.id}">ändern</button>`:""}</dd>`).join("")}</dl>
 <div class="btns"><button class="sec" data-a="ifav" data-v="${i.id}">${fv?"★ Aus Favoriten entfernen":"☆ Zu Favoriten"}</button>${chef()?`<button class="sec" data-a="editart" data-v="${i.id}">Bearbeiten</button><button class="sec" data-a="labone" data-v="a:${i.id}">Etikett drucken</button>`:""}<button class="sec" data-a="dclose">Schließen</button></div>`)}
-const UNITS=["Stk","m","Pack","kg","l","Satz"];
-function artForm(id,prefill){const i=id?ix(id):null,aid=i?i.id:"a"+rid();
- const cats=[...new Set(D.arts.map(a=>a.k))].sort();
- openDlg(`<h2>${i?"Artikel bearbeiten":"Neuer Artikel"}</h2>${i?"":`<label class="fld">Bereich<select id="f_t"><option value="e" ${S.trade=="e"?"selected":""}>Elektro</option><option value="h" ${S.trade=="h"?"selected":""}>Heizung / Sanitär</option></select></label>`}
-<label class="fld">Name (Kurzname in der Liste)<input id="f_name" value="${esc(i?i.name:"")}" autocomplete="off"></label>
-<label class="fld">Offizielle Bezeichnung<input id="f_bez" value="${esc(i?i.bez||"":"")}" placeholder="Voller Name laut Hersteller oder Großhändler" autocomplete="off"></label><div class="two"><label class="fld">Hersteller<input id="f_h" value="${esc(i?i.h:"")}" autocomplete="off"></label><label class="fld">Funktion / Kategorie<input id="f_k" list="catl" value="${esc(i?i.k:"")}" autocomplete="off"></label></div><datalist id="catl">${cats.map(c=>`<option value="${esc(c)}">`).join("")}</datalist>
-<div class="two"><label class="fld">Artikelnummer<input id="f_nr" value="${esc(i?i.nr||"":"")}" placeholder="Nr. des Herstellers" autocomplete="off"></label><label class="fld">EAN / Strichcode<div class="add" style="margin:0"><input id="f_ean" inputmode="numeric" autocomplete="off" value="${esc(i?i.ean||"":(prefill||""))}"><button class="sec" data-a="scanf" type="button">Scannen</button></div></label></div><div id="fcam" hidden></div>
-<div class="two"><label class="fld">Einheit<select id="f_e">${UNITS.map(u=>`<option ${i&&i.e==u?"selected":""}>${u}</option>`).join("")}</select></label><label class="fld">Mindestbestand<input id="f_min" type="number" inputmode="decimal" value="${i?i.min||0:0}"></label></div>
-<div class="two"><label class="fld">Lagerplatz<input id="f_ort" value="${esc(i?i.ort:"")}" placeholder="z. B. A-01"></label><label class="fld">Einkaufspreis in €<input id="f_pr" type="number" inputmode="decimal" step="0.01" value="${i?i.pr||"":""}"></label></div>
-<label class="fld">Beschreibung<input id="f_txt" value="${esc(i?i.txt:"")}"></label>
 
-${i?"":`<div class="two"><label class="fld">Anfangsbestand<input id="f_q" type="number" inputmode="decimal" value="0"></label><label class="fld">Wohin<select id="f_loc">${visLocs().map(l=>`<option value="${l.id=="lager"?D.lagers[0].id:l.id}">${esc(l.id=="lager"?D.lagers[0].name:l.name)}</option>`).join("")}</select></label></div>`}
-<div class="qrbox"><div class="qrp">${qrSvg(codeOf("a",aid))}</div><div><b style="font-weight:500">QR-Code dieses Artikels</b><div class="sm mute">Zum Aufkleben, falls der Artikel keinen Strichcode hat.</div><label style="display:flex;gap:8px;align-items:center;margin-top:8px;min-height:36px"><input type="checkbox" id="f_lab" style="width:22px;min-height:22px;height:22px">Etikett nach dem Speichern drucken</label></div></div><input type="hidden" id="f_id" value="${aid}">
-<div id="f_err" class="msg bad" hidden></div><div class="btns"><button class="pri" data-a="saveart" data-v="${i?i.id:""}">Speichern</button>${i&&boss()?`<button class="sec" style="color:var(--bad)" data-a="delart" data-v="${i.id}">Artikel löschen</button>`:""}<button class="sec" data-a="dclose">Abbrechen</button></div>`)}
+/* ============ Artikel anlegen (eigene Seite) ============ */
+const UNITS=["Stk","m","Pack","kg","l","Satz"];
+function newDraft(i,pre){return i?{id:i.id,edit:true,t:i.t,name:i.name,bez:i.bez||"",h:i.h||"",k:i.k||"",nr:i.nr||"",ean:i.ean||"",e:i.e,min:i.min||"",ort:i.ort||"",pr:i.pr||"",txt:i.txt||"",pics:pics(i.id).slice(),lab:false}
+ :{id:"a"+rid(),edit:false,t:S.trade,name:"",bez:"",h:"",k:S.cat||"",nr:"",ean:pre||"",e:"Stk",min:"",ort:"",pr:"",txt:"",loc:(D.lagers[0]||{}).id,q:"",pics:[],lab:false}}
+function openForm(id,pre){camStop();const i=id?ix(id):null;S.draft=newDraft(i,pre);if($("dlg").open)$("dlg").close();render();scrollTo(0,0)}
+function formDirty(){const d=S.draft;return!!(d&&(d.name||d.bez||d.ean||d.pics.length))}
+function leaveForm(){if(S.draft&&formDirty()&&!S.draft.edit&&!confirm("Die Eingaben für den neuen Artikel gehen verloren. Verwerfen?"))return false;camStop();S.draft=null;return true}
+function renderForm(){camStop();const d=S.draft,vl=D.lagers.map(l=>[l.id,l.name]).concat(D.vehicles.filter(v=>chef()||v.ma.includes(myEmail())).map(v=>[v.id,v.name]));
+ const cats=[...new Set(D.arts.filter(a=>a.t==d.t).map(a=>a.k))].sort(),hers=[...new Set(D.arts.map(a=>a.h).filter(Boolean))].sort();
+ const inp=(f,lab,ph,extra="")=>`<label class="fld">${lab}<input data-f="${f}" value="${esc(d[f])}" placeholder="${esc(ph||"")}" autocomplete="off" ${extra}></label>`;
+ $("scr").innerHTML=`<button class="back" data-a="fback">‹ Abbrechen</button><h1>${d.edit?"Artikel bearbeiten":"Neuer Artikel"}</h1>
+${d.edit?"":`<button class="sec" style="width:100%;margin-top:14px" data-a="fscan">Strichcode scannen und eintragen</button>`}<div id="fcam"></div>
+<section class="fsec"><h3>Artikel</h3>
+${d.edit?"":`<div class="seg" role="group" aria-label="Bereich" style="grid-template-columns:1fr 1fr;margin-bottom:14px"><button class="${d.t=="e"?"on":""}" data-a="fset" data-v="t|e">Elektro</button><button class="${d.t=="h"?"on":""}" data-a="fset" data-v="t|h">Heizung / Sanitär</button></div>`}
+${inp("name","Name, so wie er in der Liste stehen soll","z. B. UP-Dose tief")}
+${inp("bez","Offizielle Bezeichnung","Voller Name laut Hersteller oder Großhändler")}
+<label class="fld">Hersteller<input data-f="h" list="hl" value="${esc(d.h)}" placeholder="z. B. Kaiser" autocomplete="off"></label><datalist id="hl">${hers.map(h=>`<option value="${esc(h)}">`).join("")}</datalist>
+<label class="fld">Funktion oder Kategorie<input data-f="k" value="${esc(d.k)}" placeholder="z. B. Kabel, Dosen, Fittings" autocomplete="off"></label>
+${cats.length?`<div class="chips" style="margin-top:-4px">${cats.map(c=>`<button class="${d.k==c?"on":""}" data-a="fset" data-v="k|${esc(c)}">${dc(c)}${esc(c)}</button>`).join("")}</div>`:""}</section>
+<section class="fsec"><h3>Nummern</h3><div class="two">${inp("nr","Artikelnummer","vom Hersteller")}<label class="fld">EAN / Strichcode<div class="add" style="margin:0"><input data-f="ean" inputmode="numeric" value="${esc(d.ean)}" autocomplete="off"><button class="sec" data-a="fscan" type="button">Scannen</button></div></label></div></section>
+<section class="fsec"><h3>Lager</h3><div class="grp" style="margin:0 0 6px;border:0;padding:0">Einheit</div><div class="chips" style="margin-top:0">${UNITS.map(u=>`<button class="${d.e==u?"on":""}" data-a="fset" data-v="e|${u}">${u}</button>`).join("")}</div>
+<div class="two" style="margin-top:12px">${inp("min","Mindestbestand","0",'type="number" inputmode="decimal"')}${inp("ort","Lagerplatz","z. B. A-01")}</div>
+${chef()?inp("pr","Einkaufspreis in € je Einheit","",'type="number" inputmode="decimal" step="0.01"'):""}
+${d.edit?`<p class="sm mute">Den Bestand änderst du in der Artikel-Ansicht bei „ändern“.</p>`:`<div class="two">${inp("q","Anfangsbestand","0",'type="number" inputmode="decimal"')}<label class="fld">Wohin<select data-f="loc">${vl.map(([id,n])=>`<option value="${id}" ${d.loc==id?"selected":""}>${esc(n)}</option>`).join("")}</select></label></div>`}</section>
+<section class="fsec"><h3>Bilder</h3><div class="picrow">${d.pics.map((p,n)=>`<div class="pthumb"><img alt="" src="${p}"><button data-a="fpicdel" data-v="${n}" aria-label="Bild entfernen">×</button></div>`).join("")}</div>
+${d.pics.length<MAXPIC?`<div class="btns" style="margin-top:10px"><button class="sec" data-a="fpickc">Foto aufnehmen</button><button class="sec" data-a="fpickg">Bild auswählen</button></div>`:'<p class="sm mute">Mehr als 6 Bilder pro Artikel sind nicht möglich.</p>'}
+<input id="fpc" type="file" accept="image/*" capture="environment" hidden><input id="fpg" type="file" accept="image/*" multiple hidden></section>
+<section class="fsec"><h3>Beschreibung</h3>${inp("txt","Notiz oder Beschreibung","optional")}
+<div class="qrbox"><div class="qrp">${qrSvg(codeOf("a",d.id))}</div><div><b style="font-weight:500">QR-Code dieses Artikels</b><div class="sm mute">Zum Aufkleben, falls der Artikel keinen Strichcode hat.</div><label style="display:flex;gap:8px;align-items:center;margin-top:8px;min-height:36px"><input type="checkbox" data-f="lab" ${d.lab?"checked":""} style="width:22px;min-height:22px;height:22px">Etikett nach dem Speichern drucken</label></div></div></section>
+<div id="f_err" class="msg bad" hidden></div>
+<div class="fbar"><button class="pri" data-a="fsave">${d.edit?"Änderungen speichern":"Speichern"}</button>${d.edit?"":`<button class="sec" data-a="fsave2">Speichern und weiteren anlegen</button>`}</div>
+${d.edit&&boss()?`<button class="link" style="color:var(--bad);margin-top:8px" data-a="fdel">Artikel löschen</button>`:""}`}
+async function saveForm(again){const d=S.draft,err=m=>{const e=$("f_err");e.textContent=m;e.hidden=false;e.scrollIntoView({block:"center"})},num=x=>parseFloat(String(x).replace(",","."))||0;
+ const name=d.name.trim(),k=d.k.trim(),ean=d.ean.trim();
+ if(!name)return err("Bitte einen Namen eintragen.");if(!k)return err("Bitte eine Kategorie eintragen oder oben antippen, zum Beispiel Kabel.");
+ if(ean&&D.arts.some(a=>a.ean==ean&&a.id!=d.id))return err("Diese EAN gehört schon zu einem anderen Artikel.");
+ const f={name,bez:d.bez.trim(),h:d.h.trim(),k,nr:d.nr.trim(),ean,e:d.e,min:num(d.min),ort:d.ort.trim(),pr:num(d.pr),txt:d.txt.trim()};
+ if(d.edit)submit({op:"artp",tid:d.id,patch:f});else submit({op:"art",art:{id:d.id,t:d.t,...f},init:{loc:d.loc,q:num(d.q)}});
+ if(JSON.stringify(d.pics)!==JSON.stringify(pics(d.id)))await setFoto(d.id,d.pics.length?d.pics:null);
+ const lab=d.lab,id=d.id;
+ if(again){const n=newDraft(null);n.t=d.t;n.h=d.h;n.k=d.k;n.e=d.e;n.loc=d.loc;S.draft=n;toast(`„${name}“ gespeichert. Nächster Artikel:`);render();scrollTo(0,0);return}
+ S.draft=null;toast("Gespeichert");render();
+ if(lab){S.lab.typ="art";S.lab.sel={["a:"+id]:1};S.lab.q="";S.tab="mehr";S.sub="lab";render();scrollTo(0,0)}}
+async function addPics(files,id){const arr=id?pics(id).slice():S.draft.pics;let n=0;
+ for(const f of files){if(arr.length>=MAXPIC){toast("Mehr als 6 Bilder pro Artikel sind nicht möglich.");break}try{arr.push(await shrink(f));n++}catch(e){toast(e.message)}}
+ if(id){await setFoto(id,arr.length?arr:null);itemSheet(id);if(S.tab=="mat")renderList()}else renderForm();if(n)toast(n==1?"Bild hinzugefügt":n+" Bilder hinzugefügt")}
 
 /* ============ Mehr ============ */
 function renderMehr(){const subs=chef()?[["verlauf","Verlauf"],["art","Artikel"],["lager","Lager"],["fz","Fahrzeuge"],["bs","Baustellen"],["wk","Werkzeug-Kategorien"],["lab","Etiketten"],["pers","Personen"],["konto","Konto und Daten"]]:[["verlauf","Verlauf"],["konto","Konto"]];
  if(!subs.some(s=>s[0]==S.sub))S.sub="verlauf";
  const body={
  verlauf:()=>{const l=D.log.filter(e=>chef()||e.u==myEmail()).slice(0,40);return(chef()?"":'<p class="mute">Du siehst deine eigenen Buchungen.</p>')+(l.map(logRow).join("")||'<div class="empty">Noch keine Buchungen.</div>')},
- art:()=>{const q=S.aq.toLowerCase(),l=D.arts.filter(a=>!q||(a.name+a.h+a.k+(a.ean||"")+(a.nr||"")+(a.bez||"")).toLowerCase().includes(q));return `<div class="top2" style="margin-bottom:10px"><span class="mute">${D.arts.length} Artikel</span><button class="link" data-a="newart">+ Neuer Artikel</button></div><input id="aq" type="search" placeholder="Artikel suchen" value="${esc(S.aq)}" autocomplete="off">`+l.slice(0,80).map(a=>`<button class="tr" data-a="info" data-v="${a.id}"><span><b>${esc(a.name)}</b><span class="sub">${a.t=="e"?"Elektro":"Heizung / Sanitär"} · ${esc(a.h||"")} · ${esc(a.k)}</span></span><span class="mute">›</span></button>`).join("")+(l.length>80?`<div class="sm mute" style="padding:10px 0">Es werden die ersten 80 gezeigt. Nutze die Suche.</div>`:"")||'<div class="empty">Keine Artikel.</div>'},
+ art:()=>{const q=S.aq.toLowerCase(),l=D.arts.filter(a=>!q||(a.name+a.h+a.k+(a.ean||"")+(a.nr||"")+(a.bez||"")).toLowerCase().includes(q));return `<button class="pri" data-a="newart" style="margin-bottom:12px">+ Neuen Artikel anlegen</button><div class="mute" style="margin-bottom:8px">${D.arts.length} Artikel</div><input id="aq" type="search" placeholder="Artikel suchen" value="${esc(S.aq)}" autocomplete="off">`+l.slice(0,80).map(a=>`<button class="tr" data-a="info" data-v="${a.id}"><span><b>${esc(a.name)}</b><span class="sub">${a.t=="e"?"Elektro":"Heizung / Sanitär"} · ${esc(a.h||"")} · ${esc(a.k)}</span></span><span class="mute">›</span></button>`).join("")+(l.length>80?`<div class="sm mute" style="padding:10px 0">Es werden die ersten 80 gezeigt. Nutze die Suche.</div>`:"")||'<div class="empty">Keine Artikel.</div>'},
  lager:()=>D.lagers.map(l=>`<div class="line" style="align-items:center"><b style="font-weight:500">${esc(l.name)}</b><span><span class="mute">${D.arts.filter(i=>(i.s[l.id]||0)>0).length} Artikel</span> <button class="link" style="min-height:36px;margin-left:8px" data-a="labone" data-v="l:${l.id}">Etikett</button></span></div>`).join("")+`<div class="add"><input id="nl" placeholder="Name des neuen Lagers" aria-label="Neues Lager"><button class="sec" data-a="addl">Anlegen</button></div>`,
  fz:()=>D.vehicles.map(v=>`<div style="padding:12px 0;border-bottom:1px solid var(--line)"><div class="top2"><b style="font-weight:500">${esc(v.name)}</b><button class="link" style="min-height:36px" data-a="labone" data-v="v:${v.id}">Etikett</button></div><div class="sub mute" style="margin:2px 0 6px">Zugewiesen:</div>${D.users.map(u=>`<label style="display:inline-flex;align-items:center;gap:8px;margin:0 16px 6px 0;min-height:36px"><input type="checkbox" style="width:22px;min-height:22px;height:22px" data-vm="${v.id}|${esc(u.email)}" ${v.ma.includes(u.email)?"checked":""}>${esc(u.name)}</label>`).join("")}</div>`).join("")+`<div class="add"><input id="nv" placeholder="Name oder Kennzeichen" aria-label="Neues Fahrzeug"><button class="sec" data-a="addv">Anlegen</button></div>`,
  bs:()=>D.sites.map(s=>`<div class="line"><b style="font-weight:500">${esc(s.name)}</b></div>`).join("")+`<div class="add"><input id="nb" placeholder="Name der Baustelle" aria-label="Neue Baustelle"><button class="sec" data-a="addb">Anlegen</button></div>`,
@@ -2801,8 +2862,8 @@ document.addEventListener("click",async e=>{const t=e.target.closest("[data-a]")
  try{await onAction(a,v,t)}catch(err){toast(err.message||String(err))}});
 async function onAction(a,v,t){
 switch(a){
-case"tab":S.tab=v;S.sopen=null;render();scrollTo(0,0);break;
-case"trade":S.trade=v;S.cat=S.her="";S.cart={};render();break;
+case"tab":if(!leaveForm())break;S.tab=v;S.sopen=null;render();scrollTo(0,0);break;
+case"trade":if(!leaveForm())break;S.trade=v;S.cat=S.her="";S.cart={};render();break;
 case"mode":S.mode=v;S.cart={};render();break;
 case"loc":S.loc=v;S.cart={};render();break;
 case"cat":S.cat=v;S.her="";S.fav=0;renderChips();renderList();break;
@@ -2818,7 +2879,7 @@ case"info":itemSheet(v);break;
 case"ifav":{const f=FAV(),k=f.indexOf(v);if(k<0)f.push(v);else f.splice(k,1);ls.set("lv.fav."+myEmail(),JSON.stringify(f));$("dlg").close();if(S.tab=="mat")renderList();break}
 case"dclose":$("dlg").close();break;
 case"syncnow":if(SYNC.state=="auth"){await msalApp.loginRedirect({scopes:SCOPES})}else{if(SYNC.state=="err")toast(SYNC.msg);sync()}break;
-case"konto":S.tab="mehr";S.sub="konto";render();break;
+case"konto":if(!leaveForm())break;S.tab="mehr";S.sub="konto";render();break;
 case"bx":S.bx[v]=!S.bx[v];renderBest();break;
 case"bf":S.bf=v;renderBest();break;
 case"sopen":S.sopen=v;renderBau();scrollTo(0,0);break;
@@ -2837,8 +2898,24 @@ case"tback":submit({op:"toolat",tid:v,at:["lager",D.lagers[0].id],h:`zurück ins
 case"tbad":{const tl=D.tools.find(x=>x.id==v);if(tl.z=="ok"){const n=prompt("Was ist defekt?","");if(n===null)break;submit({op:"toolz",tid:v,z:"bad",note:n,h:`defekt gemeldet: ${n} (${ME.name})`})}else submit({op:"toolz",tid:v,z:"ok",note:"",h:`wieder in Ordnung (${ME.name})`});$("dlg").close();render();break}
 case"tmd":submit({op:"tm",tid:v,delta:-1});render();break;
 case"tmu":submit({op:"tm",tid:v,delta:1});render();break;
-case"newart":artForm("");break;
 case"scan":scanDialog();break;
+case"newart":openForm("");break;
+case"editart":openForm(v);break;
+case"fback":if(leaveForm())render();break;
+case"fset":{const k=v.indexOf("|"),f=v.slice(0,k),x=v.slice(k+1);S.draft[f]=x;if(f=="t"&&S.draft.k&&!D.arts.some(a=>a.t==x&&a.k==S.draft.k))S.draft.k="";renderForm();break}
+case"fsave":await saveForm(false);break;
+case"fsave2":await saveForm(true);break;
+case"fdel":if(confirm("Artikel wirklich löschen? Der Bestand geht verloren.")){submit({op:"artdel",tid:S.draft.id});S.draft=null;render()}break;
+case"fpicdel":S.draft.pics.splice(+v,1);renderForm();break;
+case"fpickc":$("fpc").click();break;
+case"fpickg":$("fpg").click();break;
+case"fscan":{if(!camOK()){toast("Die Kamera kann hier keine Strichcodes lesen. Tippe die Nummer ein.");break}const h=$("fcam");if(h.innerHTML){camStop();h.innerHTML="";break}camStart(h,c=>{const o=D.arts.find(a=>a.ean==c&&a.id!=S.draft.id);camStop();if(o){toast("Dieser Code gehört schon zu „"+o.name+"“.");h.innerHTML="";return}S.draft.ean=c;renderForm();toast("Code übernommen")});break}
+case"pickcam":$("pfc").click();break;
+case"pickgal":$("pfg").click();break;
+case"delpic":{const[id,n]=v.split("|"),arr=pics(id).slice();arr.splice(+n,1);await setFoto(id,arr.length?arr:null);itemSheet(id);if(S.tab=="mat")renderList();break}
+case"pay":{const[sid,iid]=v.split("|"),tot=useMap(sid)[iid]||0,p=((D.paid||{})[sid]||{})[iid]||0;submit({op:"paid",site:sid,lines:[{i:iid,q:p>=tot-1e-4?0:tot}]});renderBau();break}
+case"payall":{const[sid,mode]=v.split("|"),m=useMap(sid),lines=Object.keys(m).filter(k=>m[k]>1e-4&&ix(k)).map(k=>({i:k,q:mode=="all"?m[k]:0}));if(lines.length){submit({op:"paid",site:sid,lines});renderBau()}break}
+case"bpf":S.bpf=v;renderBau();break;
 case"bknow":{toast("Sichere …");try{const r=await backupNow(true);toast(r=="ok"?"Sicherung in OneDrive angelegt":"Nur das Konto, in dem die Daten liegen, kann in OneDrive sichern. Nutze „Sicherung herunterladen“.")}catch(e){toast(e.message)}if(S.sub=="konto")renderMehr();break}
 case"bkrest":restoreDialog();break;
 case"rest":{const[id,nm]=v.split("|");if(!confirm(`Alle aktuellen Daten werden durch die Sicherung ${nm} ersetzt. Das lässt sich nicht rückgängig machen. Fortfahren?`))break;toast("Stelle wieder her …");const r=await gx(`/me/drive/items/${id}/content`);if(!r.ok)throw await ferr(r,"Sicherung lesen");await restoreData(JSON.parse(await r.text()));$("dlg").close();render();toast("Sicherung wiederhergestellt");break}
@@ -2849,17 +2926,6 @@ case"labprint":labPrint();break;
 case"labone":{const[k,...r]=v.split(":"),id=r.join(":");S.lab.typ={t:"tool",a:"art",l:"place",v:"place"}[k];S.lab.sel={[v]:1};S.lab.q="";$("dlg").close();S.tab="mehr";S.sub="lab";render();scrollTo(0,0);break}
 case"scgo":{const c=$("scman").value.trim();if(c){const m=handleCode(c);if($("scmsg"))$("scmsg").innerHTML=m;$("scman").value=""}break}
 case"scclose":$("dlg").close();break;
-case"scanf":{if(!camOK()){toast("Die Kamera kann hier keine Strichcodes lesen. Tippe die Nummer ein.");break}const h=$("fcam");if(!h.hidden){camStop();h.hidden=true;break}h.hidden=false;camStart(h,c=>{$("f_ean").value=c;camStop();h.hidden=true;toast("Code übernommen")});break}
-case"pickfoto":$("pf").click();break;
-case"delfoto":await setFoto(v,null);itemSheet(v);if(S.tab=="mat")renderList();break;
-case"editart":artForm(v);break;
-case"saveart":{const g=i=>$(i)?$(i).value.trim():"",name=g("f_name"),err=m=>{$("f_err").textContent=m;$("f_err").hidden=false};
- if(!name)return err("Bitte einen Namen eintragen.");if(!g("f_k"))return err("Bitte eine Funktion oder Kategorie eintragen, zum Beispiel Kabel.");
- const f={name,h:g("f_h"),k:g("f_k"),e:g("f_e"),min:parseFloat(g("f_min"))||0,ort:g("f_ort"),pr:parseFloat(g("f_pr"))||0,txt:g("f_txt"),ean:g("f_ean"),bez:g("f_bez"),nr:g("f_nr")};
- if(f.ean&&D.arts.some(a=>a.ean==f.ean&&a.id!=v))return err("Diese EAN gehört schon zu einem anderen Artikel.");
- if(v)submit({op:"artp",tid:v,patch:f});else{submit({op:"art",art:{id:g("f_id")||"a"+rid(),t:g("f_t")||S.trade,...f},init:{loc:g("f_loc"),q:parseFloat(g("f_q"))||0}})}
- const wantLab=$("f_lab")&&$("f_lab").checked,aidn=v||g("f_id");$("dlg").close();toast("Gespeichert");render();if(wantLab){S.lab.typ="art";S.lab.sel={["a:"+aidn]:1};S.lab.q="";S.tab="mehr";S.sub="lab";render();scrollTo(0,0)}break}
-case"delart":if(confirm("Artikel wirklich löschen? Der Bestand geht verloren.")){submit({op:"artdel",tid:v});$("dlg").close();render()}break;
 case"fixq":{const[id,loc]=v.split("|"),it=ix(id),n=prompt(`Neuer Bestand ${locName(loc)} (${it.e}):`,String(it.s[loc]||0));if(n===null)break;const q=parseFloat(String(n).replace(",","."));if(isNaN(q)||q<0)break;submit({op:"setq",i:id,loc,q});itemSheet(id);render();break}
 case"sub":S.sub=v;renderMehr();break;
 case"addl":{const n=$("nl").value.trim();if(n){submit({op:"lager",nid:"l"+rid(),name:n});renderMehr()}break}
@@ -2889,15 +2955,17 @@ case"connect":await connectLink($("cl").value.trim());break;
 document.addEventListener("change",e=>{const t=e.target;
  if(t.id=="dest"){S.dest=t.value;renderCart()}
  else if(t.id=="site"){S.site=t.value;S.cart={};renderList();renderCart()}
- else if(t.id=="pf"){if(t.files&&t.files[0]){const id=t.dataset.art;shrink(t.files[0]).then(async d=>{await setFoto(id,d);itemSheet(id);if(S.tab=="mat")renderList();toast("Foto gespeichert")}).catch(e=>toast(e.message))}}
+ else if(t.id=="pfc"||t.id=="pfg"){if(t.files&&t.files.length)addPics([...t.files],t.dataset.art)}
+ else if(t.id=="fpc"||t.id=="fpg"){if(t.files&&t.files.length)addPics([...t.files],null)}
  else if(t.id=="rfile"){const f=t.files&&t.files[0];if(f){f.text().then(async x=>{const o=JSON.parse(x);if(!confirm(`Alle aktuellen Daten werden durch die Datei ${f.name} ersetzt. Das lässt sich nicht rückgängig machen. Fortfahren?`))return;toast("Stelle wieder her …");await restoreData(o);$("dlg").close();render();toast("Sicherung wiederhergestellt")}).catch(e=>toast(e.message||"Die Datei konnte nicht gelesen werden."))}}
  else if(t.dataset.lab){if(t.checked)S.lab.sel[t.dataset.lab]=1;else delete S.lab.sel[t.dataset.lab];renderMehr()}
  else if(t.id=="labsize"){S.lab.size=t.value;renderMehr()}
  else if(t.id=="labframe"){S.lab.frame=t.value=="1";renderMehr()}
+ else if(t.dataset.f&&S.draft){S.draft[t.dataset.f]=t.type=="checkbox"?t.checked:t.value}
  else if(t.dataset.qty){setQty(t.dataset.qty,parseFloat(String(t.value).replace(",",".")))}
  else if(t.dataset.vm){const[id,m]=t.dataset.vm.split("|"),v=D.vehicles.find(x=>x.id==id);submit({op:"vehma",tid:id,ma:t.checked?[...new Set([...v.ma,m])]:v.ma.filter(x=>x!=m)})}
  else if(t.dataset.role){submit({op:"user",email:t.dataset.role,role:t.value});toast("Rolle geändert")}});
-document.addEventListener("input",e=>{const t=e.target;if(t.id=="q"){S.q=t.value;renderList()}else if(t.id=="bq"){S.bq=t.value;const p=t.selectionStart;renderBest();const n=$("bq");n.focus();n.setSelectionRange(p,p)}});
+document.addEventListener("input",e=>{const t=e.target;if(t.dataset&&t.dataset.f&&S.draft){S.draft[t.dataset.f]=t.type=="checkbox"?t.checked:t.value;return}if(t.id=="q"){S.q=t.value;renderList()}else if(t.id=="bq"){S.bq=t.value;const p=t.selectionStart;renderBest();const n=$("bq");n.focus();n.setSelectionRange(p,p)}});
 document.addEventListener("keydown",e=>{if(e.key!="Enter")return;const t=e.target;if(t.dataset&&t.dataset.qty)t.blur();else if(t.id=="q"&&((/^\d{6,}$/.test(t.value.trim())&&D.arts.some(a=>a.ean&&normC(a.ean)==normC(t.value)))||/^LVM:/.test(t.value.trim()))){const m=handleCode(t.value.trim());S.q="";if(S.tab=="mat")renderMat();if(m)toast(m.replace(/&amp;/g,"&"))}else if(t.id=="scman"){const c=t.value.trim();if(c){const m=handleCode(c);if($("scmsg"))$("scmsg").innerHTML=m;t.value=""}}});
 
 /* ============ Tägliche Sicherung in OneDrive ============ */
@@ -2960,7 +3028,7 @@ function handleOwn(k,id){
 function handleCode(code){
  const mo=/^LVM:([atlv]):(.+)$/.exec(String(code).trim());if(mo)return handleOwn(mo[1],mo[2]);
  const n=normC(code),a=D.arts.find(x=>x.ean&&(x.ean==code||(n&&normC(x.ean)==n)));
- if(!a){if(chef()&&/^\d{6,}$/.test(String(code).trim())){camStop();artForm("",String(code).trim());return ""}return `Code ${esc(code)} ist keinem Artikel zugeordnet.`}
+ if(!a){if(chef()&&/^\d{6,}$/.test(String(code).trim())){camStop();openForm("",String(code).trim());return ""}return `Code ${esc(code)} ist keinem Artikel zugeordnet.`}
  return addArt(a)}
 let CAM={stream:null,run:false};
 const camOK=()=>"BarcodeDetector"in window&&!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia);
